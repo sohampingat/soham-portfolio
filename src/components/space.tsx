@@ -262,13 +262,14 @@ export default function Space() {
     const dust=Array.from({length:230},(_,i)=>[tau*i*.618034,.58+((i*.359)%1)*.64,((i*.841)%1)]);
     const reduce=matchMedia('(prefers-reduced-motion: reduce)');
     let width=0,height=0,frame=0,last=0,time=0,current=-1;
-    let mx=0,my=0,px=0,py=0,quiet=false;
+    let px=0,py=0,focus=0,quiet=false,tracking=false;
+    let mouseX=0,mouseY=0,originX=0,originY=0,elapsed=0;
     let anchors:number[]=[], ranges:number[]=[];
     let position=scrollY, mobile=false, travel=0, vertical=0;
     function measure(){
       mobile=innerWidth<900;
-      const focus=innerHeight*(mobile ? .57 : .5);
-      anchors=sections.map(s=>s.getBoundingClientRect().top+scrollY-focus);
+      const focalLine=innerHeight*(mobile ? .57 : .5);
+      anchors=sections.map(s=>s.getBoundingClientRect().top+scrollY-focalLine);
       ranges=anchors.map((y,i)=>min(innerHeight*.88,
         (i ? y-anchors[i-1] : innerHeight)*.91,
         (i+1<anchors.length ? anchors[i+1]-y : innerHeight)*.91));
@@ -326,11 +327,26 @@ export default function Space() {
       caption.style.opacity=String(index===0 && p<.5 ? 0 : 1-ease(clamp(surge*1.6)));
       const bridge=quiet ? 0 : ease(clamp((surge-.16)/.84));
       const radius=min(width,height)*(mobile ? .365 : .34)*(1-.09*bridge+.048*sin(tau*p));
-      const yaw=mix(turns[index],turns[index+1],p)*(1-.18*bridge)+.19*sin(tau*p)*direction+.16*sin(time*.68)+px*.2;
-      const tilt=mix(tilts[index],tilts[index+1],p)*(1-.14*bridge)+.065*sin(time*.89)+py*.13;
-      const roll=.045*sin(time*.65)+direction*.11*sin(tau*p);
+      // Track the moving object in viewport coordinates, including during scroll.
+      const dx=(mouseX-originX-xOffset)/radius;
+      const dy=(mouseY-originY-yOffset)/radius;
+      const distanceToModel=hypot(dx,dy);
+      const weight=tracking && !quiet ? 1-ease(clamp((distanceToModel-1.05)/1.75)) : 0;
+      const follow=1-Math.exp(-elapsed/(weight>0 ? 84 : 175));
+      px+=(Math.tanh(dx*1.3)*weight-px)*follow;
+      py+=(Math.tanh(dy*1.3)*weight-py)*follow;
+      focus+=(weight-focus)*follow;
+      const response=(1-.65*bridge)*show;
+      const float=1-.9*focus*response;
+      // Positive depth projects left and up for positive yaw and pitch.
+      const baseYaw=mix(turns[index],turns[index+1],p)*(1-.18*bridge);
+      const baseTilt=mix(tilts[index],tilts[index+1],p)*(1-.14*bridge);
+      const yaw=max(-1.04,min(1.04,baseYaw*(1-.36*focus*response)
+        +.19*sin(tau*p)*direction+.16*sin(time*.68)*float-px*.69*response));
+      const tilt=max(-.86,min(.69,baseTilt+.065*sin(time*.89)*float-py*.46*response));
+      const roll=.045*sin(time*.65)*float+direction*.11*sin(tau*p)+px*.065*response;
       const cy=cos(yaw),sy=sin(yaw),ct=cos(tilt),st=sin(tilt),cr=cos(roll),sr=sin(roll);
-      const cx=width*.5,center=height*.5+radius*.032*sin(time*1.1);
+      const cx=width*.5,center=height*.5+radius*.032*sin(time*1.1)*float;
       c.clearRect(0,0,width,height);
       const halo=c.createRadialGradient(cx,center,0,cx,center,radius*1.46);
       halo.addColorStop(0,'rgba(86,67,236,.22)');halo.addColorStop(1,'rgba(82,57,255,0)');
@@ -452,15 +468,14 @@ export default function Space() {
     }
     function tick(now:number){
       const moving=Math.abs(scrollY-position)>.2;
-      if(now-last>=(moving ? 12 : 31)){
+      if(now-last>=(moving || focus>.01 ? 12 : 31)){
         const dt=min(50,now-last);
         time+=dt/1000;last=now;
         // Dampen wheel steps while keeping the crossing aligned on fast flings.
         const delta=scrollY-position;
         const limit=innerHeight*.08;
         position=scrollY-min(limit,max(-limit,delta*Math.exp(-dt/78)));
-        const follow=1-Math.exp(-dt/210);
-        px+=(mx-px)*follow;py+=(my-py)*follow;
+        elapsed=dt;
         draw();
       }
       if(!idle) frame=requestAnimationFrame(tick);
@@ -468,9 +483,13 @@ export default function Space() {
     function sync(){
       cancelAnimationFrame(frame);
       quiet=reduce.matches||document.documentElement.classList.contains('motion-off');
+      if(document.hidden || quiet){
+        leave();
+        px=py=focus=0;
+      }
       if(document.hidden)return;
       idle=false;
-      if(quiet||scrollY<=0){position=scrollY;px=py=0;draw();}
+      if(quiet||scrollY<=0){position=scrollY;px=py=focus=0;draw();}
       else frame=requestAnimationFrame(tick);
     }
     function resize(){
@@ -485,14 +504,21 @@ export default function Space() {
       position=scrollY;
       stage.style.removeProperty('transform');
       canvas.style.removeProperty('transform');
+      const rect=canvas.getBoundingClientRect();
+      originX=rect.left+rect.width/2;
+      originY=rect.top+rect.height/2;
       sync();
     }
     function scroll(){
       if(quiet){position=scrollY;draw();}
       else if(idle && scrollY>0) sync();
     }
+    function leave(){tracking=false;}
     function move(e:PointerEvent){
-      if(e.pointerType==='mouse'){mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1;}
+      if(quiet || e.pointerType!=='mouse'){leave();return;}
+      mouseX=e.clientX;
+      mouseY=e.clientY;
+      tracking=true;
     }
     const layout=new ResizeObserver(resize);
     layout.observe(canvas);
@@ -502,7 +528,10 @@ export default function Space() {
     reduce.addEventListener('change',sync);
     window.addEventListener('resize',resize);
     window.addEventListener('scroll',scroll,{passive:true});
-    window.addEventListener('pointermove',move);
+    window.addEventListener('pointermove',move,{passive:true});
+    window.addEventListener('blur',leave);
+    document.documentElement.addEventListener('pointerleave',leave);
+    window.addEventListener('pointercancel',leave);
     document.addEventListener('visibilitychange',sync);
     resize();
     return ()=>{
@@ -512,6 +541,9 @@ export default function Space() {
       window.removeEventListener('resize',resize);
       window.removeEventListener('scroll',scroll);
       window.removeEventListener('pointermove',move);
+      window.removeEventListener('blur',leave);
+      document.documentElement.removeEventListener('pointerleave',leave);
+      window.removeEventListener('pointercancel',leave);
       document.removeEventListener('visibilitychange',sync);
     };
   },[]);
