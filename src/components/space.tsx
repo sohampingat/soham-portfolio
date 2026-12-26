@@ -319,7 +319,8 @@ export default function Space() {
             area+=a*next[1]-b*next[0];depth+=d;
           });
           if(area<.12 && (open<.04||Math.abs(area)<.12))return;
-          painted.push({points,tone,edge,depth:depth/points.length,alpha:edge===0 ? 1-ease(clamp((open-.65)/.35)) : 1-ease(clamp((open-.16)/.37))});
+          // Keep inlaid details above their housings until the faces lift apart.
+          painted.push({points,tone,edge,depth:mix(i/model.length,depth/points.length,ease(clamp(open*3))),alpha:edge===0 ? 1-ease(clamp((open-.65)/.35)) : 1-ease(clamp((open-.16)/.37))});
         });
       }
       assemble(a,clamp((p-.08)/.72),1);
