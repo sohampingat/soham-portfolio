@@ -274,27 +274,6 @@ body {
 }
 #projects .group:not(.art-visible) .diagram * { animation-play-state:paused; }
 
-/* Scroll-linked scenes. Keep the document in normal flow for keyboard and touch navigation. */
-.work-sculpture,.tech-sphere {
-  position:relative;
-  width:100%;
-  height:clamp(280px,48svh,530px);
-  max-width:1100px;
-  margin-inline:auto;
-  overflow:hidden;
-  mask-image:linear-gradient(transparent,#000 10% 90%,transparent);
-}
-.tech-sphere {height:clamp(300px,44svh,450px);margin-block:-1.25rem 2rem}
-.work-sculpture::after,.tech-sphere::after {
-  content:"";
-  position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(90deg,#09090b,transparent 14% 86%,#09090b);
-}
-.work-sculpture::before {
-  content:"";position:absolute;left:8%;right:8%;top:50%;height:1px;
-  background:linear-gradient(90deg,#92caff,transparent 22% 78%,#b09aff);
-  opacity:.5;pointer-events:none;
-}
 #projects {padding-top:3rem}
 #projects .group {perspective:900px}
 #projects .project-art {transform-style:preserve-3d}
@@ -307,8 +286,6 @@ body {
   transform:translateX(-100%);
 }
 @media (max-width:640px) {
-  .work-sculpture,.tech-sphere {height: min(94vw,365px)}
-  .work-sculpture::after,.tech-sphere::after {background:none}
   #projects .project-art {height:10rem}
 }
 @supports (animation-timeline:view()) {
@@ -338,3 +315,64 @@ body {
 @keyframes trace-line {from {scale:1 0} to {scale:1 1}}
 @keyframes shine-sheet {to {transform:translateX(100%)}}
 @keyframes terminal-in {from {transform:perspective(700px) rotateX(40deg) translateZ(-70px)}}
+
+/* Single continuous 3D stage, kept outside content transforms. */
+.scroll-art {
+  position:fixed;z-index:22;right:0;top:50%;translate:0 -47%;
+  width:38vw;pointer-events:none;display:grid;justify-items:center;
+}
+.scroll-art canvas {width:min(38vw,73svh);aspect-ratio:1;height:auto;display:block}
+.scroll-art span {
+  display:flex;align-items:center;gap:14px;font:500 11px/1.6 var(--font-mono);
+  letter-spacing:.18em;text-transform:uppercase;color:#b1b4e8;
+}
+.scroll-art span::before,.scroll-art span::after {
+  content:"";height:1px;width:36px;background:linear-gradient(90deg,transparent,#758bfa);
+}
+.scroll-art span::after {rotate:180deg}
+@media(min-width:900px){
+  main>section:not(#hero) {width:62%;margin-left:0;margin-right:auto;padding-inline:clamp(26px,4vw,90px)}
+  #hero>div.z-10 {width:62%;margin-right:auto}
+  #hero canvas {opacity:.65}
+  #hero .intro-name {font-size:clamp(3rem,6.55vw,6.1rem)}
+  #hero .portrait {margin-top:2.35rem}
+  #projects {padding-top:6rem}
+  #about>div,#experience>div {padding-inline:0}
+  #contact {min-height:85svh;display:grid;align-items:center}
+  #projects .project-symbol {width:36px}
+  #projects .project-art {height:9rem}
+  #projects .group {min-width:0}
+  #leadership .grid,#certifications .grid {grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  #leadership .grid>*, #certifications .grid>* {padding:1.2rem;overflow-wrap:anywhere}
+}
+@media(min-width:900px) and (max-width:1220px){
+  #about .mt-16.grid,#leadership .grid,#certifications .grid,#patent .grid {grid-template-columns:1fr}
+  #skills .grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #leadership .grid>*, #certifications .grid>* {padding:1.35rem}
+  #projects .group .p-6 {padding:1rem}
+  #about .grid.grid-cols-2 {grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  #about .grid.grid-cols-2>* {padding:12px;overflow-wrap:anywhere}
+  #about .grid.grid-cols-2 .text-3xl {font-size:1.4rem}
+}
+@media(max-width:899px) {
+  html {--strip:clamp(92px,17svh,155px);scroll-padding-top:calc(var(--strip) + 10px)}
+  .scroll-art {
+    width:100%;top:0;translate:none;height:calc(var(--strip) + 19px);
+    background:linear-gradient(#09090b 0%,#09090b 83%,#09090b00);
+    grid-template-columns:1fr auto 1fr;
+    align-items:center;padding-bottom:19px;
+  }
+  .scroll-art canvas {width:var(--strip);height:var(--strip);grid-column:2}
+  .scroll-art span {display:none}
+  #hero>div.z-10 {padding-top:calc(var(--strip) + 20px)}
+  main>section:not(#hero) {padding-block:4rem}
+  #contact {min-height:90svh}
+}
+@media(max-width:767px){
+  header.fixed {background:transparent!important;backdrop-filter:none!important;border:none!important}
+}
+@media(min-width:768px) and (max-width:899px){
+  .scroll-art {padding-top:60px;height:calc(var(--strip) + 79px)}
+  html {scroll-padding-top:calc(var(--strip) + 70px)}
+  #hero>div.z-10 {padding-top:calc(var(--strip) + 70px)}
+}

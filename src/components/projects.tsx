@@ -1,6 +1,5 @@
 'use client';
 
-import Space from './space';
 import { motion } from 'framer-motion';
 import { Users, Lock, Wallet, Server, ExternalLink } from 'lucide-react';
 import { type LucideIcon } from 'lucide-react';
@@ -99,7 +98,6 @@ export default function Projects() {
   return (
     <section id="projects" className="py-24 md:py-32 px-6">
       <div className="max-w-6xl mx-auto">
-        <Space />
         {/* Section Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}

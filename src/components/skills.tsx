@@ -1,4 +1,3 @@
-import Space from './space';
 
 const groups = [
   ['Languages', 'Java', 'JavaScript', 'Python', 'C#', 'SQL'],
@@ -13,7 +12,6 @@ export default function Skills() {
   return (
     <section id="skills" className="max-w-6xl mx-auto px-6 py-24">
       <h2 className="text-center text-4xl font-bold text-white mb-12">Technical Skills</h2>
-      <Space globe />
       <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         {groups.map(([title, ...items]) => (
           <article key={title} className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-6">
