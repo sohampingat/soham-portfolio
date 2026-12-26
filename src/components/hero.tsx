@@ -86,7 +86,7 @@ export default function Hero() {
           className="relative mt-8 h-28 w-28 md:h-36 md:w-36 rounded-full overflow-hidden border border-zinc-700 bg-zinc-950 shadow-[0_0_30px_rgba(99,102,241,0.2)] hover:border-indigo-500/50 transition-colors duration-300"
         >
           <img
-            src="/soham_profile.png"
+            src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/soham_profile.png`}
             alt="Soham Pingat"
             className="h-full w-full object-cover scale-[1.05]"
           />
@@ -123,7 +123,7 @@ export default function Hero() {
         >
           {/* Filled */}
           <a
-            href="/Soham_Pingat_QA_Automation_Engineer.docx"
+            href={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/Soham_Pingat_QA_Automation_Engineer.docx`}
             download
             className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-6 py-3 text-sm font-medium text-white transition-all duration-200 hover:scale-[1.03] hover:bg-indigo-500 active:scale-[0.98]"
           >
