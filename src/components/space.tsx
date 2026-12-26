@@ -93,6 +93,7 @@ function palette() {
 }
 
 export default function Space() {
+  const launch=useRef<HTMLCanvasElement>(null);
   const ref=useRef<HTMLCanvasElement>(null);
   const label=useRef<HTMLSpanElement>(null);
   useEffect(()=>{
@@ -104,6 +105,17 @@ export default function Space() {
     const caption=label.current!;
     const sections=chapters.map(id=>document.getElementById(id)!);
     const count=960, models=shapes().map(shape=>sample(shape,count));
+    const overlay=launch.current!;
+    const transfer=overlay.getContext('2d')!;
+    const word=document.querySelector<SVGSVGElement>('.nameplate svg')!;
+    const home=document.querySelector<HTMLElement>('.home-content')!;
+    const glyphs=Array.from(word.querySelectorAll<SVGPathElement>('[data-glyph]'));
+    const lengths=glyphs.map(path=>path.getTotalLength());
+    const seeds=Array.from({length:count},(_,i)=>{
+      const at=i*glyphs.length/count;
+      const j=floor(at);
+      return glyphs[j].getPointAtLength(lengths[j]*(at-j));
+    });
     const cloud=Array.from({length:count},(_,i)=>({x:0,y:0,z:0,r:0,color:0,i}));
     // Keep all strands in a stable order. Only the painter's list gets depth sorted.
     const ordered=cloud.slice();
@@ -123,11 +135,33 @@ export default function Space() {
       travel=mobile ? max(0,(innerWidth-width)/2-54) : innerWidth*.31;
       vertical=mobile ? min(10,height*.065) : min(innerHeight*.16,(innerHeight-height*.72)*.32);
     }
+    let idle=true;
     function draw(){
       if(!width||!height||!anchors.length)return;
+      // No animation loop or canvas paint while the visitor is at the top.
+      const distance=max(0,position);
+      const introEnd=min(innerHeight*.32,anchors[1]*.73);
+      const progress=clamp(distance/max(1,introEnd));
+      const show=quiet ? Number(distance>anchors[1]) : ease(clamp((progress-.80)*5));
+      const flying=!quiet && progress>0 && progress<1;
+      stage.style.opacity=String(show);
+      overlay.style.visibility=flying?'visible':'hidden';
+      const fade=quiet ? 0 : ease(clamp(progress*1.32));
+      home.style.setProperty('--home-alpha',String(1-fade));
+      home.style.visibility=fade===1?'hidden':'visible';
+      document.body.classList.toggle('past-home',distance>introEnd*.6);
+      if(distance<.25 && scrollY<.25) {
+        idle=true;
+        stage.style.opacity='0';
+        overlay.style.visibility='hidden';
+        home.style.setProperty('--home-alpha','1');
+        return;
+      }
       let step=0;
       for(let i=1;i<anchors.length;i++) {
-        const u=clamp(.5+(position-anchors[i])/max(1,ranges[i]));
+        const start=i===1 ? introEnd : anchors[i]-ranges[i]*.5;
+        const end=anchors[i]+ranges[i]*.5;
+        const u=clamp((position-start)/max(1,end-start));
         step+=u*u*(3-2*u);
       }
       const section=Math.round(step);
@@ -142,11 +176,14 @@ export default function Space() {
       const side=direction*(1-2*p);
       // Each crossing passes through the whitespace between adjacent sections.
       const drift=quiet ? 0 : sin(position/max(1,innerHeight)*3.4);
-      const xOffset=side*travel*(mobile ? .94 : .984+.016*drift);
-      const yOffset=quiet ? 0 : vertical*(1.05*sin(tau*p)+.15*drift);
+      const fromName=index===0 && !mobile && !quiet;
+      const xOffset=index===0 && !quiet ? -travel*(mobile ? .94 : .984+.016*drift)*p : side*travel*(mobile ? .94 : .984+.016*drift);
+      const rise=mobile && index===0 && !quiet ? (1-ease(p))*(innerHeight*.45-height/2) : 0;
+      stage.style.setProperty("--veil",String(mobile && index===0 && !quiet ? ease(p) : 1));
+      const yOffset=quiet ? 0 : rise+vertical*((fromName ? .32 : 1.05)*sin(tau*p)+.15*drift);
       const target=mobile ? canvas : stage;
       target.style.transform='translate3d('+xOffset.toFixed(2)+'px,'+yOffset.toFixed(2)+'px,0)';
-      caption.style.opacity=String(1-ease(clamp(surge*1.6)));
+      caption.style.opacity=String(index===0 && p<.5 ? 0 : 1-ease(clamp(surge*1.6)));
       const a=models[index], b=models[index+1];
       const bridge=ease(clamp(surge*1.08));
       const radius=min(width,height)*(mobile ? .365 : .34)*(1-.22*bridge+.048*sin(tau*p));
@@ -195,6 +232,23 @@ export default function Space() {
         bead.r=max(.95,scale*(.055-.023*bridge)*(.92+.12*cos(4*tau*u+time*2)));
         bead.color=floor((u+.05*time+.16*step)*48)%48;
       }
+      // Interpolate in screen space, then hand the same points to the 3D stage.
+      if(flying){
+        const box=word.getBoundingClientRect(), dest=canvas.getBoundingClientRect();
+        transfer.clearRect(0,0,innerWidth,innerHeight);
+        transfer.globalAlpha=ease(clamp(progress*5))*(1-show);
+        const unit=box.width/852;
+        for(const dot of cloud){
+          const seed=seeds[dot.i];
+          const t=ease(clamp(progress+.11*sin(PI*progress)*(1-seed.x/426)));
+          const lift=sin(PI*t);
+          const angle=dot.i/count*tau*3+progress*3;
+          const x=mix(box.left+seed.x*unit,dest.left+dot.x,t)+lift*min(60,innerWidth*.08)*cos(angle);
+          const y=mix(box.top+seed.y*unit,dest.top+dot.y,t)+lift*min(78,innerHeight*.1)*sin(angle);
+          const size=max(1,mix(5*unit,dot.r,t)*(1-.73*lift));
+          transfer.drawImage(ink[dot.color],x-size,y-size,size*2,size*2);
+        }
+      }
       ordered.sort((a,b)=>a.z-b.z);
       for(const {x,y,r,color,z} of ordered){
         c.globalAlpha=clamp(.89+.28*z);
@@ -224,13 +278,14 @@ export default function Space() {
         px+=(mx-px)*follow;py+=(my-py)*follow;
         draw();
       }
-      frame=requestAnimationFrame(tick);
+      if(!idle) frame=requestAnimationFrame(tick);
     }
     function sync(){
       cancelAnimationFrame(frame);
       quiet=reduce.matches||document.documentElement.classList.contains('motion-off');
       if(document.hidden)return;
-      if(quiet){position=scrollY;px=py=0;draw();}
+      idle=false;
+      if(quiet||scrollY<=0){position=scrollY;px=py=0;draw();}
       else frame=requestAnimationFrame(tick);
     }
     function resize(){
@@ -238,6 +293,9 @@ export default function Space() {
       const ratio=min(devicePixelRatio,2);
       canvas.width=width*ratio;canvas.height=height*ratio;
       c.setTransform(ratio,0,0,ratio,0,0);
+      const res=min(1.5,devicePixelRatio);
+      overlay.width=innerWidth*res;overlay.height=innerHeight*res;
+      transfer.setTransform(res,0,0,res,0,0);
       measure();
       position=scrollY;
       stage.style.removeProperty('transform');
@@ -246,6 +304,7 @@ export default function Space() {
     }
     function scroll(){
       if(quiet){position=scrollY;draw();}
+      else if(idle && scrollY>0) sync();
     }
     function move(e:PointerEvent){
       if(e.pointerType==='mouse'){mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1;}
@@ -263,6 +322,7 @@ export default function Space() {
     resize();
     return ()=>{
       cancelAnimationFrame(frame);layout.disconnect();settings.disconnect();
+      document.body.classList.remove("past-home");
       reduce.removeEventListener('change',sync);
       window.removeEventListener('resize',resize);
       window.removeEventListener('scroll',scroll);
@@ -271,9 +331,12 @@ export default function Space() {
     };
   },[]);
   return (
+    <>
+    <canvas className="name-transfer" ref={launch} aria-hidden="true" />
     <aside className="scroll-art" aria-hidden="true">
       <canvas ref={ref} />
       <span ref={label}>01 / Developer</span>
     </aside>
+    </>
   );
 }

@@ -1,115 +1,55 @@
-'use client';
-
-import Waves from './waves';
-import { useRef } from 'react';
-import { motion, useInView } from 'framer-motion';
+import MotionSwitch from './waves';
 import { Download, Mail, ArrowDown, ChevronDown } from 'lucide-react';
 
-const containerVariants = {
-  hidden: {},
-  visible: {
-    transition: {
-      staggerChildren: 0.09,
-    },
-  },
-};
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 30 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.6, ease: [0.25, 0.4, 0.25, 1] as const },
-  },
-};
+// The same paths provide the starting coordinates for the scroll animation.
+const strokes = [
+  'M61 14H21L10 25V41L20 51H50L61 62V79L50 90H9',
+  'M83 6V90 M83 51H134 M134 14V97',
+  'M171 14H197L211 28V76L197 90H171L157 76V28Z',
+  'M228 90L254 14H263L289 90 M237 66H280',
+  'M310 90V14L340 57L370 14V90',
+  'M425 90V14H466L478 26V46L466 58H426',
+  'M502 14H536 M519 14V90 M502 90H536',
+  'M559 90V14L612 90V14',
+  'M691 14H650L636 28V76L650 90H691V55H665',
+  'M709 90L735 14H744L770 90 M718 66H761',
+  'M782 14H842 M812 14V90',
+];
 
 export default function Hero() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const isInView = useInView(sectionRef, { once: true, margin: '-100px' });
-
   return (
-    <section
-      id="hero"
-      ref={sectionRef}
-      className="relative min-h-screen flex items-center justify-center overflow-hidden bg-zinc-950"
-    >
-      {/* ── Animated grid background ── */}
-      <div
-        className="pointer-events-none absolute inset-0"
-        style={{
-          backgroundImage:
-            'linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px)',
-          backgroundSize: '64px 64px',
-        }}
-      />
-
-      {/* ── Radial glow behind text ── */}
-      <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-[600px] w-[600px] rounded-full bg-indigo-500/10 blur-[128px]" />
-
-      <Waves />
-
-      {/* ── Content ── */}
-      <motion.div
-        className="relative z-10 flex flex-col items-center text-center px-5 pt-24 pb-8"
-        variants={containerVariants}
-        initial="hidden"
-        animate={isInView ? 'visible' : 'hidden'}
-      >
-        {/* Badge */}
-        <motion.div variants={itemVariants}>
-          <span className="inline-flex items-center gap-2 rounded-full border border-zinc-700 bg-zinc-900/60 px-4 py-1.5 text-xs font-medium text-zinc-300 backdrop-blur-sm">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-            </span>
-            Available for Opportunities
-          </span>
-        </motion.div>
-
-        {/* Profile Photo */}
-        <motion.div
-          variants={itemVariants}
-          className="portrait relative mt-10 h-28 w-28 md:h-36 md:w-36 rounded-full border border-zinc-700 bg-zinc-950 shadow-[0_0_30px_rgba(99,102,241,0.2)] hover:border-indigo-500/50 transition-colors duration-300"
-        >
-          <img
-            src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/soham_profile.png`}
-            alt="Soham Pingat"
-            className="h-full w-full object-cover rounded-full"
-          />
-        </motion.div>
-
-        {/* Main heading */}
-        <motion.h1
-          variants={itemVariants}
-          className="intro-name mt-10 font-bold tracking-tight text-white"
-        >
+    <section id="hero" className="relative flex items-center justify-center overflow-hidden">
+      <MotionSwitch />
+      <div className="home-content relative flex w-full flex-col items-center text-center px-5">
+        <div className="flex items-center gap-2 text-xs font-medium text-zinc-300">
+          <span className="size-2 rounded-full bg-emerald-400" />
+          Available for opportunities
+        </div>
+        <img
+          src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/soham_profile.png`}
+          alt="Soham Pingat"
+          className="home-photo rounded-full object-cover"
+        />
+        <h1 className="nameplate">
           <span className="sr-only">Soham Pingat</span>
-          <span aria-hidden="true">{Array.from('SOHAM PINGAT', (letter, i) => (
-            <span key={i} style={{ animationDelay: (0.32 + i * 0.045) + 's' }}>{letter === ' ' ? '\u00a0' : letter}</span>
-          ))}</span>
-        </motion.h1>
-
-        {/* Role */}
-        <motion.p
-          variants={itemVariants}
-          className="mt-4 text-2xl font-light text-indigo-400 md:text-3xl"
-        >
-          Software Developer
-        </motion.p>
-
-        {/* Subtitle */}
-        <motion.p
-          variants={itemVariants}
-          className="mt-4 text-sm uppercase tracking-widest text-zinc-400"
-        >
-          Backend development · Java · Node.js · Python
-        </motion.p>
-
-        {/* CTA buttons */}
-        <motion.div
-          variants={itemVariants}
-          className="mt-10 flex flex-wrap items-center justify-center gap-4"
-        >
+          <svg aria-hidden="true" viewBox="0 0 852 106" fill="none" className="block w-full">
+            <g strokeWidth="13" strokeLinejoin="bevel" strokeLinecap="square">
+              {strokes.map((d,i) => (
+                <path key={d} data-glyph="" d={d} stroke={i<5 ? '#f6f7ff' : '#b8baff'} />
+              ))}
+            </g>
+            <g stroke="#84f6ff" strokeWidth="2.4">
+              <path d="M83 6V38L96 51H121L134 64V97 M184 14V34L176 42V62L184 70V90 M425 73V28L439 14H461 M812 83V30L828 14H842" />
+              <path d="M394 76L405 28" strokeWidth="4" />
+              {[[83,6],[134,97],[176,42],[184,70],[425,73],[461,14],[812,83],[842,14]].map(([cx,cy])=>(
+                <circle key={cx+'-'+cy} cx={cx} cy={cy} r="4" fill="#091027" />
+              ))}
+            </g>
+          </svg>
+        </h1>
+        <p className="mt-4 text-xl md:text-2xl text-zinc-100 font-medium">Software Developer</p>
+        <p className="mt-3 font-mono text-xs md:text-sm text-zinc-400">Backend development · Java · Node.js · Python</p>
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           {/* Filled */}
           <a
             href={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/Soham_Pingat_Resume_Updated.pdf`}
@@ -137,21 +77,12 @@ export default function Hero() {
             View Projects
             <ArrowDown className="h-4 w-4" />
           </a>
-        </motion.div>
+        </div>
 
-        {/* Scroll indicator */}
-        <motion.div
-          variants={itemVariants}
-          className="mt-10"
-        >
-          <motion.div
-            animate={{ y: [0, 8, 0] }}
-            transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
-          >
-            <ChevronDown className="h-6 w-6 text-zinc-600" />
-          </motion.div>
-        </motion.div>
-      </motion.div>
+        <a href="#about" className="scroll-hint inline-flex items-center gap-2 text-zinc-400 hover:text-white font-mono text-xs">
+          <ChevronDown size={15} /> Scroll to explore
+        </a>
+      </div>
     </section>
   );
 }
