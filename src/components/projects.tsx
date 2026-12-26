@@ -7,6 +7,7 @@ import { type LucideIcon } from 'lucide-react';
 interface Project {
   title: string;
   link?: string;
+  demo: string;
   description: string;
   tech: string[];
   graphic: 'flow' | 'voice' | 'vault' | 'bars';
@@ -17,27 +18,27 @@ interface Project {
 
 const projects: Project[] = [
   {
-    title: 'Split App Backend',
+    title: 'Split App Backend', demo: 'split',
     description: 'I built a REST API that tracks shared expenses, calculates balances and suggests who should pay whom. A Postman collection walks through the endpoints.',
     tech: ['Node.js', 'Express', 'MongoDB', 'Postman'],
     graphic: 'flow', icon: Wallet, gradient: 'from-teal-500/20 to-emerald-500/10', iconColor: 'text-teal-400',
     link: 'https://github.com/sohampingat/split-app-backend',
   },
   {
-    title: 'AI-Driven HR Management System',
+    title: 'AI-Driven HR Management System', demo: 'interview',
     description: 'Our team connected a Unity interview simulation to a Flask service. The prototype uses sentiment analysis to adapt follow-up questions in virtual reality.',
     tech: ['Unity', 'C#', 'Python', 'Flask'],
     graphic: 'voice', icon: Users, gradient: 'from-indigo-500/20 to-purple-500/20', iconColor: 'text-indigo-400',
     link: '#patent',
   },
   {
-    title: 'AES Password Manager',
+    title: 'AES Password Manager', demo: 'vault',
     description: 'I built a Java app that encrypts stored credentials with AES-256 and checks a one-time password before granting access.',
     tech: ['Java', 'AES-256', 'OTP'],
     graphic: 'vault', icon: Lock, gradient: 'from-amber-500/20 to-orange-500/20', iconColor: 'text-amber-400',
   },
   {
-    title: 'Expense Manager',
+    title: 'Expense Manager', demo: 'expense',
     description: 'A TypeScript backend for managing expenses. The API uses Fastify for routing, Prisma for database access and Zod for input validation.',
     tech: ['TypeScript', 'Fastify', 'Prisma', 'Zod'],
     graphic: 'bars', icon: Server, gradient: 'from-sky-500/20 to-blue-500/10', iconColor: 'text-sky-400',
@@ -170,6 +171,9 @@ export default function Projects() {
                     ))}
                   </div>
 
+                  <a href={`./lab/${project.demo}/`} className="block mb-3 text-sm font-medium text-cyan-300 hover:underline">
+                    {project.demo === 'interview' || project.demo === 'vault' ? 'Try recreated demo' : 'Open browser edition'} ↗
+                  </a>
                   {project.link && (
                     <a href={project.link} className="inline-flex items-center gap-2 text-sm text-indigo-300 hover:underline">
                       {project.link === '#patent' ? 'View patent application' : 'View source on GitHub'}

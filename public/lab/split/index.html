@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Add a bill and see who owes whom. Your group stays in this tab. Marking a payment only updates the ledger."><title>Split App · Soham Pingat</title><link rel="stylesheet" href="../lab.css"></head>
+<body style="--a:#70e5c2"><main><nav><a href="../../#projects"><b>SP.</b>← All projects</a><span>SOHAM PINGAT &nbsp; / &nbsp; LAB &nbsp; 01</span></nav>
+<header><div><small>Shared expenses · Browser edition</small><h1>Split App</h1><p>Add a bill and see who owes whom. Your group stays in this tab. Marking a payment only updates the ledger.</p></div>
+<svg aria-hidden="true" viewBox="0 0 200 140" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="100" cy="70" r="66" opacity=".28" stroke-dasharray="1 8"/><circle cx="100" cy="70" r="56" opacity=".12"/><path d="M59 42h18q23 0 23 28t23 28h18m-13-13 13 13-13 13M59 98h18q23 0 23-28t23-28h18m-13-13 13 13-13 13"/><circle cx="55" cy="42" r="4"/><circle cx="55" cy="98" r="4"/></svg></header>
+<article><div><section><h2>Add a bill</h2><form id="bill">
+<label>What was it for?<input id="what" placeholder="Dinner" maxlength="64" required></label><div class="pair"><label>Amount (₹)<input id="amount" type="number" min=".01" step=".01" max="9999999" placeholder="900" required></label><label>Paid by<input id="payer" maxlength="28" placeholder="Mira" required></label></div>
+<label>Split between<input id="group" maxlength="300" required placeholder="Mira, Dev, Sam"></label><label>Method<select id="method"><option value="equal">Equal shares</option><option value="custom">Custom amounts</option></select></label>
+<label id="custom" hidden>Amounts in the same order (₹)<input id="shares" placeholder="400, 300, 200"></label><button>Add expense</button></form></section>
+<section><h2>Try a sample</h2><p>Add a group lunch and a cab ride to the ledger.</p><button class="alt gap" id="sample">Add two sample bills</button></section></div>
+<div><section aria-live="polite"><small>Group total</small><div class="total" id="sum"></div><h2 class="gap">Settle up</h2><div id="dues"></div></section>
+<section><h2>Activity</h2><div id="history"></div><button class="alt gap" id="undo">Undo last action</button></section></div></article>
+<div class="error" id="error" role="alert"></div><section><details><summary>How it works</summary><p>This edition runs the Node.js project’s calculation and payment handlers in your browser. It matches debtors to creditors and distributes extra paise across equal shares. There’s no shared server or money transfer. Close the tab to clear the session.</p></details></section>
+<footer><span>Built by Soham Pingat</span><a href="https://github.com/sohampingat/split-app-backend">Backend source ↗</a></footer></main>
+<script type="module" src="app.js"></script></body></html>

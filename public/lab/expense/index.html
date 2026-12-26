@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Manage vendors, record expenses and follow each change in the audit log. Use sample data only. Refresh to reset."><title>Expense Manager · Soham Pingat</title><link rel="stylesheet" href="../lab.css"></head>
+<body style="--a:#94bcff"><main><nav><a href="../../#projects"><b>SP.</b>← All projects</a><span>SOHAM PINGAT &nbsp; / &nbsp; LAB &nbsp; 02</span></nav>
+<header><div><small>Vendor operations · Browser edition</small><h1>Expense Manager</h1><p>Manage vendors, record expenses and follow each change in the audit log. Use sample data only. Refresh to reset.</p></div>
+<svg aria-hidden="true" viewBox="0 0 200 140" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="100" cy="70" r="66" opacity=".28" stroke-dasharray="1 8"/><circle cx="100" cy="70" r="56" opacity=".12"/><path d="M62 102h76M70 91V72h14v19zm24 0V52h14v39zm24 0V33h14v58zM69 57l27-26"/></svg></header>
+<article><div><section><small>Recorded spend</small><div id="sum" class="total"></div><form id="entry"><label>Active vendor<select required id="pick"></select></label><label>Category<select id="cat"><option>Travel</option><option>Meals</option><option>Supplies</option><option>Software</option><option>Other</option></select></label><label>Amount (₹)<input type="number" id="value" min=".01" max="9999999" step=".01" placeholder="2500" required></label><button>Record expense</button></form></section>
+<section><h2>New vendor</h2><form id="create"><label>Vendor name<input maxlength="54" required id="vendor" placeholder="Example Studio"></label><button>Add vendor</button></form></section></div><div>
+<section><h2>Vendors</h2><p>Only active vendors can receive new entries.</p><div id="list" class="gap"></div></section>
+<section><h2>Expense ledger</h2><div id="history"></div></section>
+<section><h2>Audit events</h2><div id="log" aria-live="polite"></div></section></div></article>
+<div class="error" id="error" role="alert"></div><section><details><summary>How it works</summary><p>The TypeScript vendor service runs with in-memory adapters for storage, audit events and status history. Try suspending a vendor and watch the expense form update. This standalone edition adds a local ledger and does not connect to the production PostgreSQL, Redis or Fastify services.</p></details></section>
+<footer><span>Built by Soham Pingat</span><a href="https://github.com/sohampingat/expense-manager">Backend source ↗</a></footer></main>
+<script type="module" src="app.js"></script></body></html>
