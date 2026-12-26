@@ -4,37 +4,52 @@ import { useEffect, useRef } from 'react';
 
 type P = [number,number,number];
 type XY = [number,number];
-type Face = { vertices:P[], tone:number, edge:number };
+type Body = { outline:XY[], z:number, depth:number, tone:number, cut:number };
 const {sin,cos,PI,hypot,min,max,floor} = Math;
 const tau = PI*2;
 const point = (x:number,y:number,z=0):P => [x,y,z];
 
 // Build layered solids with a cut bevel, in camera-facing coordinates.
 function sculptures(){
-  const models:Face[][]=[];
-  let faces:Face[]=[];
-  function begin(){faces=[];models.push(faces);}
+  const models:Body[][]=[];
+  let bodies:Body[]=[];
+  function begin(){bodies=[];models.push(bodies);}
   function solid(outline:XY[],z:number,depth:number,tone:number,cut=.06){
     if(outline.reduce((sum,[x,y],i)=>{
       const [a,b]=outline[(i+1)%outline.length];
       return sum+x*b-y*a;
     },0)<0)outline.reverse();
-    const ring=(d:number,scale:number)=>{
-      const cx=outline.reduce((s,v)=>s+v[0],0)/outline.length;
-      const cy=outline.reduce((s,v)=>s+v[1],0)/outline.length;
-      return outline.map(([x,y])=>point(cx+(x-cx)*scale,cy+(y-cy)*scale,d));
-    };
-    const rear=ring(z-depth,1), rim=ring(z-min(depth*.35,.045),1), front=ring(z,1-cut);
-    for(let i=0;i<outline.length;i++){
-      const j=(i+1)%outline.length;
-      faces.push({vertices:[rear[i],rear[j],rim[j],rim[i]],tone,edge:-1},
-        {vertices:[rim[i],rim[j],front[j],front[i]],tone,edge:1});
+    // Round sharp casing corners while keeping the folds of the jet crisp.
+    if(models.length<9 && (outline.length<12 || models.length===6) && depth>.04){
+      const radius=models.length===6 ? .135 : .038;
+      outline=outline.flatMap(([x,y],i)=>{
+        const near=([a,b]:XY):XY=>{
+          const u=min(.38,radius/(hypot(x-a,y-b)||1));
+          return [mix(x,a,u),mix(y,b,u)];
+        };
+        const [ax,ay]=near(outline[(i+outline.length-1)%outline.length]);
+        const [bx,by]=near(outline[(i+1)%outline.length]);
+        const steps=models.length===6?5:2;
+        return Array.from({length:steps+1},(_,j):XY=>{
+          const t=j/steps,u=1-t;
+          return [u*u*ax+2*u*t*x+t*t*bx,u*u*ay+2*u*t*y+t*t*by];
+        });
+      });
     }
-    faces.push({vertices:front,tone,edge:0});
+    bodies.push({outline,z,depth,tone,cut});
   }
   function panel(x:number,y:number,w:number,h:number,z:number,d:number,t:number,r=min(w,h)*.15){
-    const l=x-w/2,b=y+h/2,a=y-h/2,q=x+w/2;
-    solid([[l+r,a],[q-r,a],[q,a+r],[q,b-r],[q-r,b],[l+r,b],[l,b-r],[l,a+r]],z,d,t);
+    const outline:XY[]=[];
+    const n=max(w,h)>.7?6:2;
+    for(let i=0;i<4;i++){
+      const a=x+(i===0||i===3?-1:1)*(w/2-r);
+      const b=y+(i<2?-1:1)*(h/2-r);
+      for(let j=0;j<=n;j++){
+        const angle=PI/2*(i+2+j/n);
+        outline.push([a+r*cos(angle),b+r*sin(angle)]);
+      }
+    }
+    solid(outline,z,d,t,.035);
   }
   function code(s:number,y:number,z:number){
     for(const sign of [-1,1]){
@@ -46,8 +61,8 @@ function sculptures(){
   begin();code(.94,0,.1);
   // About — a miniature terminal with a raised keyboard.
   begin();
-  panel(0,-.14,1.68,1.13,0,.16,1,.1);
-  panel(0,-.14,1.54,.99,.045,.04,3,.065);
+  panel(0,-.14,1.68,1.13,0,.115,2,.1);
+  panel(0,-.14,1.58,1.015,.025,.04,3,.065);
   for(let i=0;i<3;i++)panel(-.62+i*.105,-.51,.065,.065,.07,.024,[4,1,0][i]);
   solid([[-.59,-.31],[-.34,-.14],[-.59,.03],[-.59,-.06],[-.46,-.14],[-.59,-.22]],.09,.04,0);
   panel(-.16,0,.27,.055,.09,.04,2);
@@ -55,16 +70,16 @@ function sculptures(){
   panel(.12,-.11,.43,.045,.09,.04,0);
   panel(0,.49,1.77,.115,.87,.96,2,.04);
   for(let j=0;j<3;j++)for(let i=-4;i<=4;i++)panel(i*.16,.42,.13,.035,.18+j*.16,.12,3,.008);
-  panel(0,.42,.5,.03,.8,.18,1);
+  panel(0,.42,.5,.026,.8,.18,5);
   // Projects — exploded stack of modules.
   begin();
   for(let i=0;i<3;i++){
     const y=.58-i*.57;
-    panel(0,y,1.36,.21,.68,1.36,[1,0,3][i],.055);
-    for(let j=0;j<4;j++)panel(-.51+j*.14,y,.085,.053,.696,.014,j===i?4:2);
+    panel(0,y,1.36,.21,.68,1.36,[5,1,3][i],.055);
+    for(let j=0;j<4;j++)panel(-.51+j*.14,y,.085,.053,.696,.014,j===i?0:5);
   }
   for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)
-    panel(i*.39,-.76,.34,.16,.17+j*.39,.34,i===0&&j===0?0:1,.025);
+    panel(i*.39,-.76,.34,.16,.17+j*.39,.34,i===0&&j===0?0:5,.025);
   // Experience — rising columns with a bright, folded arrow.
   begin();
   for(let i=0;i<4;i++){
@@ -75,24 +90,24 @@ function sculptures(){
   // Skills — processor package, contacts and inset die.
   begin();
   for(const s of [-1,1])for(let i=-3;i<=3;i++){
-    panel(s*.78,i*.164,.27,.074,0,.09,2);
-    panel(i*.164,s*.78,.074,.27,0,.09,2);
+    panel(s*.78,i*.164,.27,.074,0,.09,4);
+    panel(i*.164,s*.78,.074,.27,0,.09,4);
   }
   panel(0,0,1.4,1.4,.14,.29,3,.13);
   panel(0,0,1.12,1.12,.19,.045,0,.09);
-  panel(0,0,1.03,1.03,.26,.07,1,.08);
+  panel(0,0,1.03,1.03,.26,.07,2,.08);
   panel(0,0,.88,.88,.29,.03,3,.06);
   code(.34,0,.37);
   // Patent — wraparound headset with a split cyan visor.
   begin();
-  panel(0,-.16,1.48,.61,-.48,.25,1);
+  panel(0,-.16,1.48,.61,-.48,.25,5);
   for(const s of [-1,1])panel(s*.84,-.05,.24,.42,.18,.79,3);
   const visor:XY[]=[[-.99,-.23],[-.81,-.44],[.81,-.44],[.99,-.23],[.91,.32],[.72,.47],[.29,.47],[.1,.25],[-.1,.25],[-.29,.47],[-.72,.47],[-.91,.32]];
   solid(visor,.22,.45,2);
   solid(visor.map(([x,y])=>[x*.94,y*.88]),.31,.085,3);
   for(const s of [-1,1]){
     solid([[s*.14,-.23],[s*.68,-.23],[s*.78,-.11],[s*.71,.19],[s*.36,.19],[s*.15,.04]],.36,.05,1);
-    panel(s*.45,-.04,.39,.048,.38,.02,0);
+    panel(s*.45,-.04,.28,.026,.38,.02,0);
   }
   panel(0,-.317,.17,.04,.335,.02,0);
   // Certifications — enamel shield with an inlaid check.
@@ -125,6 +140,80 @@ const turns=[-.19,-.37,.68,.34,-.41,.38,-.32,.28,-.32];
 const clamp=(n:number)=>min(1,max(0,n));
 const ease=(n:number)=>n*n*n*(n*(n*6-15)+10);
 const mix=(a:number,b:number,p:number)=>a+(b-a)*p;
+
+// Pair the main housings in draw order. Small inlays retract flush with their
+// parent before its outline changes, then extend out of the new surface.
+const links:number[][][]=[
+  [[0,0],[1,1],[2,9]],
+  [[0,0],[1,5],[9,10]],
+  [[0,0],[5,1],[10,2],[22,3]],
+  [[0,28],[1,29],[2,30],[3,31],[4,34]],
+  [[28,3],[29,4],[30,5],[31,7],[34,9]],
+  [[3,0],[4,1],[5,2],[7,3]],
+  [[0,0],[1,1],[2,4],[3,6]],
+  [[0,0],[1,1],[4,2],[5,3]]
+];
+
+function contour(points:XY[]){
+  const lengths=[0];
+  points.forEach(([x,y],i)=>{
+    const [a,b]=points[(i+1)%points.length];
+    lengths.push(lengths[i]+hypot(a-x,b-y));
+  });
+  const knots=lengths.map(n=>n/lengths[points.length]);
+  function at(t:number):XY{
+    t=(t+1)%1;
+    let i=0;
+    while(i<points.length-1 && t>=knots[i+1])i++;
+    const k=(t-knots[i])/(knots[i+1]-knots[i]||1);
+    const [x,y]=points[i], [a,b]=points[(i+1)%points.length];
+    return [mix(x,a,k),mix(y,b,k)];
+  }
+  return {knots,at};
+}
+
+function connect(a:Body[],b:Body[],pairs:number[][]){
+  const tracks:{from:Body,to:Body,kind:number}[]=[];
+  let left=0,right=0;
+  for(const [i,j] of [...pairs,[a.length,b.length]]){
+    for(;left<i;left++)tracks.push({from:a[left],to:a[left],kind:-1});
+    for(;right<j;right++)tracks.push({from:b[right],to:b[right],kind:1});
+    if(i===a.length)break;
+    const f=a[i],g=b[j], u=contour(f.outline),v=contour(g.outline);
+    // Find the cyclic correspondence with the least vertex travel. Preserve
+    // corners from both perimeters so chapter boundaries are exact.
+    let shift=0,best=Infinity;
+    for(let s=0;s<64;s++){
+      let score=0;
+      for(let n=0;n<32;n++){
+        const [x,y]=u.at(n/32),[h,k]=v.at(n/32+s/64);
+        score+=(x-h)**2+(y-k)**2;
+      }
+      if(score<best){best=score;shift=s/64;}
+    }
+    const samples=[...u.knots,...v.knots.map(t=>(t-shift+1)%1)].sort((x,y)=>x-y)
+      .filter((t,k,list)=>t<.999999 && (!k||t-list[k-1]>.000001));
+    tracks.push({from:{...f,outline:samples.map(u.at)},
+      to:{...g,outline:samples.map(t=>v.at(t+shift))},kind:0});
+    left++;right++;
+  }
+  return tracks;
+}
+
+// Studio lighting ramps for anodized blue, violet glass, aluminum,
+// black glass, gold contacts and graphite.
+const finishes=[
+  [0xcfffff,0x5fe7ff,0x1287ad,0x043751],
+  [0xe3deff,0x9487ff,0x4633a2,0x17133c],
+  [0xffffff,0xd8e1f4,0x7c8ca9,0x303c55],
+  [0x687892,0x253451,0x0d1425,0x030710],
+  [0xfff5cc,0xf2bf76,0xa2682d,0x553219],
+  [0xa0afca,0x576980,0x293546,0x0e1521]
+];
+function tint(a:number,b:number,t:number){
+  const channel=(s:number)=>Math.round(mix((a>>s)&255,(b>>s)&255,t));
+  return 'rgb('+channel(16)+','+channel(8)+','+channel(0)+')';
+}
 
 function palette() {
   return Array.from({length:48},(_,i)=>{
@@ -168,7 +257,8 @@ export default function Space() {
       const j=floor(at);
       return glyphs[j].getPointAtLength(lengths[j]*(at-j));
     });
-    const marks=models[0].filter(f=>!f.edge).map(f=>f.vertices);
+    const marks=models[0].map(f=>f.outline.map(([x,y])=>point(x,y,f.z)));
+    const paths=links.map((pairs,i)=>connect(models[i],models[i+1],pairs));
     const dust=Array.from({length:230},(_,i)=>[tau*i*.618034,.58+((i*.359)%1)*.64,((i*.841)%1)]);
     const reduce=matchMedia('(prefers-reduced-motion: reduce)');
     let width=0,height=0,frame=0,last=0,time=0,current=-1;
@@ -234,12 +324,11 @@ export default function Space() {
       const target=mobile ? canvas : stage;
       target.style.transform='translate3d('+xOffset.toFixed(2)+'px,'+yOffset.toFixed(2)+'px,0)';
       caption.style.opacity=String(index===0 && p<.5 ? 0 : 1-ease(clamp(surge*1.6)));
-      const a=models[index], b=models[index+1];
       const bridge=quiet ? 0 : ease(clamp((surge-.16)/.84));
       const radius=min(width,height)*(mobile ? .365 : .34)*(1-.09*bridge+.048*sin(tau*p));
-      const yaw=mix(turns[index],turns[index+1],p)*(1-bridge)+.33*sin(tau*p)*direction+.16*sin(time*.68)+px*.2;
-      const tilt=mix(tilts[index],tilts[index+1],p)*(1-bridge)+.08*sin(time*.89)+py*.13;
-      const roll=.045*sin(time*.65)+direction*.24*sin(tau*p);
+      const yaw=mix(turns[index],turns[index+1],p)*(1-.18*bridge)+.19*sin(tau*p)*direction+.16*sin(time*.68)+px*.2;
+      const tilt=mix(tilts[index],tilts[index+1],p)*(1-.14*bridge)+.065*sin(time*.89)+py*.13;
+      const roll=.045*sin(time*.65)+direction*.11*sin(tau*p);
       const cy=cos(yaw),sy=sin(yaw),ct=cos(tilt),st=sin(tilt),cr=cos(roll),sr=sin(roll);
       const cx=width*.5,center=height*.5+radius*.032*sin(time*1.1);
       c.clearRect(0,0,width,height);
@@ -258,8 +347,6 @@ export default function Space() {
         c.fillRect(sx,sy,size*(1+surge*3*seed),size);
       }
       c.globalAlpha=1;
-      // Project in perspective and paint back to front. Each face leaves its own
-      // solid on an arc, turning edge-on as the next sculpture takes its place.
       function project(x:number,y:number,z:number):P{
         const h=x*cy-z*sy, v=x*sy+z*cy, k=y*ct-v*st, depth=y*st+v*ct;
         const scale=radius*4.8/(4.8-depth);
@@ -283,74 +370,83 @@ export default function Space() {
         });
       }
       if(!show)return;
-      const paletteStops=[
-        ['#e3ffff','#45f9ef','#118adb','#1251bc'],
-        ['#efeaff','#a995ff','#6347ee','#302081'],
-        ['#ffffff','#c9efff','#849cf6','#51469d'],
-        ['#6476bc','#26336c','#101839','#090e27'],
-        ['#fffdd4','#ffda91','#fb8477','#bb3877']
-      ];
-      const painted:{points:P[],depth:number,tone:number,edge:number,alpha:number}[]=[];
-      function assemble(model:Face[],amount:number,sign:number){
-        if(amount>=1)return;
-        model.forEach(({vertices,tone,edge},i)=>{
-          const seed=(i*.618034+tone*.17)%1;
-          const phase=seed*tau+index*1.7;
-          const open=ease(clamp((amount-seed*.22)/.78));
-          if(open>=1 || (edge!==0 && open>.53))return;
-          let x=0,y=0,z=0;
-          for(const v of vertices){x+=v[0];y+=v[1];z+=v[2];}
-          x/=vertices.length;y/=vertices.length;z/=vertices.length;
-          const spin=sign*direction*open*(2.6+seed*2);
-          const angle=phase+spin+time*.32;
-          const spread=(.45+((i*.413)%1)*.75)*sin(open*PI*.79);
-          const dx=x*(1-open)+spread*cos(angle);
-          const dy=y*(1-open)+spread*sin(angle)*(.84+.14*cos(index));
-          const dz=z*(1-open)+spread*sin(phase*4+spin);
-          const size=1-.75*open;
-          const points=vertices.map(([u,v,w])=>{
-            const a=(u-x)*size,b=(v-y)*size,d=(w-z)*size;
-            return project(dx+a*cos(spin)-b*sin(spin),dy+(a*sin(spin)+b*cos(spin))*cos(spin*.65)-d*sin(spin*.65),
-              dz+d*cos(spin*.65)+(a*sin(spin)+b*cos(spin))*sin(spin*.65));
-          });
-          let area=0,depth=0;
-          points.forEach(([a,b,d],j)=>{
-            const next=points[(j+1)%points.length];
-            area+=a*next[1]-b*next[0];depth+=d;
-          });
-          if(area<.12 && (open<.04||Math.abs(area)<.12))return;
-          // Keep inlaid details above their housings until the faces lift apart.
-          painted.push({points,tone,edge,depth:mix(i/model.length,depth/points.length,ease(clamp(open*3))),alpha:edge===0 ? 1-ease(clamp((open-.65)/.35)) : 1-ease(clamp((open-.16)/.37))});
+      const morph=p*p*(3-2*p);
+      const shadowY=center+radius*(1.08+.03*cos(time));
+      c.save();
+      c.translate(cx,shadowY);c.scale(1,.095);
+      const shadow=c.createRadialGradient(0,0,0,0,0,radius*.93);
+      shadow.addColorStop(0,'#020416cc');shadow.addColorStop(.65,'#16173466');shadow.addColorStop(1,'#13132900');
+      c.fillStyle=shadow;c.fillRect(-radius,-radius,radius*2,radius*2);c.restore();
+
+      for(const {from,to,kind} of paths[index]){
+        const detail=kind===0 ? 1 : 1-ease(clamp((kind<0?p:1-p)/.34));
+        if(detail<.002)continue;
+        const t=kind===0?morph:0;
+        const z=mix(from.z,to.z,t), depth=mix(from.depth,to.depth,t)*detail;
+        const cut=mix(from.cut,to.cut,t);
+        let x0=0,y0=0;
+        const contour=from.outline.map(([x,y],i):XY=>{
+          const x1=mix(x,to.outline[i][0],t),y1=mix(y,to.outline[i][1],t);
+          x0+=x1;y0+=y1;
+          return [x1,y1];
         });
-      }
-      assemble(a,clamp((p-.08)/.72),1);
-      assemble(b,clamp((.92-p)/.72),-1);
-      painted.sort((a,b)=>a.depth-b.depth);
-      c.lineJoin='round';
-      for(const {points,tone,edge,alpha} of painted){
-        c.globalAlpha=alpha;
+        x0/=contour.length;y0/=contour.length;
+        const ring=(s:number,d:number)=>contour.map(([x,y])=>{
+          const anchor=.72+.28*detail;
+          return project(x0*anchor+(x-x0)*s*detail,y0*anchor+(y-y0)*s*detail,d*anchor);
+        });
+        const rear=ring(1,z-depth),rim=ring(1,z-min(depth*.32,.032)),front=ring(1-cut,z);
+        const colors=finishes[from.tone].map((value,i)=>tint(value,finishes[to.tone][i],t));
+        const l=min(...front.map(v=>v[0])),r=max(...front.map(v=>v[0]));
+        const top=min(...front.map(v=>v[1])),bottom=max(...front.map(v=>v[1]));
+        const big=r-l>radius*.32 && bottom-top>radius*.15;
+        c.globalAlpha=detail;
+        c.lineJoin='round';
+        // Render closed side walls and bevels. The projected edge normal
+        // determines which of the two studio strip lights it reflects.
+        for(const bevel of [false,true]){
+          const back=bevel?rim:rear,face=bevel?front:rim;
+          for(let i=0;i<face.length;i++){
+            const j=(i+1)%face.length;
+            const [x,y]=back[i],[u,v]=back[j],[a,b]=face[j],[h,k]=face[i];
+            const dx=u-x,dy=v-y;
+            if(dx*(b-y)-dy*(a-x)+(a-x)*(k-y)-(b-y)*(h-x)<=.001)continue;
+            const normal=Math.atan2(dy,dx);
+            const light=.5+.5*cos(normal+.65+yaw*.7);
+            const glint=Math.pow(Math.abs(cos(normal+.35-yaw)),14);
+            const shade=bevel?clamp(.1+.6*light+.4*glint):clamp(.07+.48*light+.26*glint);
+            const g=c.createLinearGradient(x,y,(x+h)/2,(y+k)/2);
+            g.addColorStop(0,colors[bevel?2:3]);
+            g.addColorStop(1,colors[bevel?0:1]);
+            c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.lineTo(a,b);c.lineTo(h,k);c.closePath();
+            c.fillStyle=colors[3];c.fill();c.strokeStyle=colors[3];c.lineWidth=.55;c.stroke();
+            c.globalAlpha=detail*shade;c.fillStyle=g;c.fill();c.strokeStyle=g;c.stroke();
+            c.globalAlpha=detail;
+          }
+        }
         c.beginPath();
-        let l=width,r=0,t=height,bottom=0;
-        for(const [x,y] of points){
-          c.lineTo(x,y);l=min(l,x);r=max(r,x);t=min(t,y);bottom=max(bottom,y);
-        }
+        for(const [x,y] of front)c.lineTo(x,y);
         c.closePath();
-        const colors=paletteStops[tone];
-        if(edge){
-          const dx=points[1][0]-points[0][0],dy=points[1][1]-points[0][1];
-          const light=(dx-dy)/(hypot(dx,dy)||1);
-          c.fillStyle=colors[edge>0 ? light>.4?0:light>-.6?1:2 : light>0?2:3];
-        }else{
-          const sheen=.34+.17*sin(time*.86+yaw*4+t*.014);
-          const g=c.createLinearGradient(l,t,r,bottom);
-          g.addColorStop(0,colors[0]);g.addColorStop(sheen,colors[1]);
-          g.addColorStop(sheen+.08,colors[1]);g.addColorStop(.85,colors[2]);g.addColorStop(1,colors[3]);
-          c.fillStyle=g;
+        const sheen=clamp(.36+.21*sin(time*.72+yaw*3+top*.009));
+        const finish=c.createLinearGradient(l,top,r,bottom);
+        finish.addColorStop(0,colors[0]);finish.addColorStop(.13,colors[1]);
+        finish.addColorStop(.63,colors[2]);finish.addColorStop(.94,colors[3]);finish.addColorStop(1,colors[2]);
+        c.fillStyle=finish;c.fill();
+        if(big){
+          c.save();c.clip();
+          const reflection=c.createLinearGradient(l,top,r,top+(bottom-top)*.53);
+          reflection.addColorStop(0,'#ffffff00');
+          reflection.addColorStop(sheen-.14,'#ffffff04');
+          reflection.addColorStop(sheen,'#dcefff47');
+          reflection.addColorStop(sheen+.019,'#c2eaff0b');
+          reflection.addColorStop(.86,'#86baff00');
+          reflection.addColorStop(1,'#a1baff38');
+          c.fillStyle=reflection;c.fillRect(l,top,r-l,bottom-top);
+          c.restore();
+          const lip=c.createLinearGradient(l,top,l,bottom);
+          lip.addColorStop(0,'#ffffffc4');lip.addColorStop(.55,'#abc4ff22');lip.addColorStop(1,'#a7dfff77');
+          c.strokeStyle=lip;c.lineWidth=mobile ? .52 : 1;c.stroke();
         }
-        c.fill();
-        c.lineWidth=mobile ? .48 : .78;
-        c.strokeStyle=edge<0?'#726df059':'#d0faff88';
-        c.stroke();
       }
       c.globalAlpha=1;
     }
