@@ -126,8 +126,8 @@ export default function Projects() {
             const Icon = project.icon;
             return (
               <motion.div
-                onViewportEnter={entry => entry.target.classList.add('art-visible')}
-                onViewportLeave={entry => entry.target.classList.remove('art-visible')}
+                onViewportEnter={entry => entry?.target.classList.add('art-visible')}
+                onViewportLeave={entry => entry?.target.classList.remove('art-visible')}
                 key={project.title}
                 variants={cardVariants}
                 whileHover={{ y: -4 }}
