@@ -2,7 +2,7 @@
 
 import { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
-import { ExternalLink, Mail, ArrowDown, ChevronDown } from 'lucide-react';
+import { Download, Mail, ArrowDown, ChevronDown } from 'lucide-react';
 
 const containerVariants = {
   hidden: {},
@@ -123,11 +123,12 @@ export default function Hero() {
         >
           {/* Filled */}
           <a
-            href="https://github.com/sohampingat"
+            href={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/Soham_Pingat_Resume_Updated.pdf`}
+            download
             className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-6 py-3 text-sm font-medium text-white transition-all duration-200 hover:scale-[1.03] hover:bg-indigo-500 active:scale-[0.98]"
           >
-            <ExternalLink className="h-4 w-4" />
-            View GitHub
+            <Download className="h-4 w-4" />
+            Download Resume
           </a>
 
           {/* Outline */}

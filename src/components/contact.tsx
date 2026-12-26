@@ -1,7 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { Mail, ExternalLink } from 'lucide-react';
+import { Mail, ExternalLink, Download } from 'lucide-react';
 
 const terminalLines = [
   { text: '$ whoami', color: 'text-zinc-500', delay: 0.3 },
@@ -61,13 +61,14 @@ export default function Contact() {
             LinkedIn
           </a>
           <a
-            href="https://github.com/sohampingat"
+            href={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/Soham_Pingat_Resume_Updated.pdf`}
+            download
             className="inline-flex items-center gap-2 px-5 py-2.5 bg-indigo-600 border border-indigo-500
                        text-white rounded-xl text-sm font-medium
                        hover:bg-indigo-500 transition-colors duration-200"
           >
-            <ExternalLink size={16} />
-            GitHub
+            <Download size={16} />
+            Resume
           </a>
         </motion.div>
 
