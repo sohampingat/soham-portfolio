@@ -3,73 +3,125 @@
 import { useEffect, useRef } from 'react';
 
 type P = [number,number,number];
-type Shape = P[][];
+type XY = [number,number];
+type Face = { vertices:P[], tone:number, edge:number };
 const {sin,cos,PI,hypot,min,max,floor} = Math;
 const tau = PI*2;
 const point = (x:number,y:number,z=0):P => [x,y,z];
-const line = (...coords:number[][]):P[] => coords.map(([x,y,z])=>point(x,y,z));
-function loop(cx:number,cy:number,rx:number,ry:number,angle=0,depth=0,z=0):P[] {
-  return Array.from({length:81},(_,i)=>{
-    const a=i*tau/80, x=rx*cos(a), y=ry*sin(a);
-    return point(cx+x*cos(angle)-y*sin(angle),cy+x*sin(angle)+y*cos(angle),z+depth*sin(a));
-  });
-}
-function box(w:number,h:number,z:number):P[] {
-  return line([-w,-h,z],[w,-h,z],[w,h,z],[-w,h,z],[-w,-h,z]);
-}
-function shapes():Shape[] {
-  const cap:P[]=Array.from({length:31},(_,i)=>point(.64*cos(PI*i/30),.32+.26*sin(PI*i/30),.48*sin(PI*i/30)));
-  const bulb:P[]=Array.from({length:61},(_,i)=>{
-    const a=2.54-i*5.08/60;
-    return point(.61*sin(a),-.29-.61*cos(a),.12*cos(a*2));
-  });
-  const team:Shape=[];
-  for(const n of [-1,0,1]){
-    const x=n*.64,y=n===0?-.41:-.18,r=n===0?.275:.19,z=n===0?.32:-.32;
-    team.push(loop(x,y,r,r,0,0,z),Array.from({length:41},(_,i)=>{
-      const a=PI*i/40;
-      return point(x+r*1.79*cos(a),.58-r*2.02*sin(a),z+.23*sin(a));
-    }));
-  }
-  return [
-    [line([-.51,-.48,.1],[-.98,0,-.2],[-.51,.48,.1]),line([.23,-.79,-.08],[-.23,.79,.25]),line([.51,-.48,.1],[.98,0,-.2],[.51,.48,.1])],
-    [line([-1,-.24,0],[0,-.24,-.82],[1,-.24,0],[0,-.24,.82],[-1,-.24,0]),cap,
-     line([-.64,-.24,0],[-.64,.32,0]),line([.64,-.24,0],[.64,.32,0]),line([.9,-.24,.08],[.9,.43,.08],[.84,.59,.08],[.96,.59,.08],[.9,.43,.08])],
-    [box(.6,.6,-.6),box(.6,.6,.6),...[-1,1].flatMap(x=>[-1,1].map(y=>line([x*.6,y*.6,-.6],[x*.6,y*.6,.6]))),box(.22,.22,0)],
-    [box(.85,.54,.22),box(.85,.54,-.22),line([-.32,-.54],[-.32,-.8],[.32,-.8],[.32,-.54]),
-     line([-.85,-.14,.22],[0,.08,.27],[.85,-.14,.22]),line([0,.02,.3],[0,.2,.3]),
-     ...[-1,1].flatMap(x=>[-1,1].map(y=>line([x*.85,y*.54,-.22],[x*.85,y*.54,.22])))],
-    [loop(0,0,.96,.32,0,.75),loop(0,0,.96,.32,PI/3,-.75),loop(0,0,.96,.32,-PI/3,.75),loop(0,0,.102,.102)],
-    [bulb,line(bulb[0],[.23,.55],[-.23,.55],bulb[60]),line([-.19,.7],[.19,.7]),line([-.09,.85],[.09,.85]),
-     line([0,.48,.13],[0,.03,.13],[-.23,-.23,.13],[0,-.06,.13],[.23,-.23,.13],[0,.03,.13])],
-    [loop(0,-.25,.59,.59),loop(0,-.25,.5,.5,0,0,-.18),line([-.25,-.25,.15],[-.08,-.07,.15],[.26,-.44,.15]),
-     line([-.39,.16],[-.62,.87],[-.26,.7],[0,.94],[.26,.7],[.62,.87],[.39,.16]),line([0,.34],[0,.94])],
-    team,
-    [line([-.96,-.06,-.2],[.89,-.83,.05],[.38,.88,-.24],[-.13,.38,.28],[-.44,.74,.08],[-.48,.18,.3],[-.96,-.06,-.2]),
-     line([-.48,.18,.3],[.89,-.83,.05],[-.13,.38,.28])]
-  ];
-}
 
-// Resample each design by arc length so a bead keeps its identity between sections.
-function sample(shape:Shape,count:number):P[] {
-  let length=0;
-  const pieces=shape.flatMap(path=>path.slice(1).map((b,i)=>{
-    const a=path[i], start=length;
-    length+=hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]);
-    return {a,b,start,end:length};
-  }));
-  let j=0;
-  return Array.from({length:count},(_,i)=>{
-    const d=length*i/count;
-    while(j<pieces.length-1 && pieces[j].end<d) j++;
-    const {a,b,start,end}=pieces[j], u=(d-start)/(end-start||1);
-    return point(a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u);
-  });
+// Build layered solids with a cut bevel, in camera-facing coordinates.
+function sculptures(){
+  const models:Face[][]=[];
+  let faces:Face[]=[];
+  function begin(){faces=[];models.push(faces);}
+  function solid(outline:XY[],z:number,depth:number,tone:number,cut=.06){
+    if(outline.reduce((sum,[x,y],i)=>{
+      const [a,b]=outline[(i+1)%outline.length];
+      return sum+x*b-y*a;
+    },0)<0)outline.reverse();
+    const ring=(d:number,scale:number)=>{
+      const cx=outline.reduce((s,v)=>s+v[0],0)/outline.length;
+      const cy=outline.reduce((s,v)=>s+v[1],0)/outline.length;
+      return outline.map(([x,y])=>point(cx+(x-cx)*scale,cy+(y-cy)*scale,d));
+    };
+    const rear=ring(z-depth,1), rim=ring(z-min(depth*.35,.045),1), front=ring(z,1-cut);
+    for(let i=0;i<outline.length;i++){
+      const j=(i+1)%outline.length;
+      faces.push({vertices:[rear[i],rear[j],rim[j],rim[i]],tone,edge:-1},
+        {vertices:[rim[i],rim[j],front[j],front[i]],tone,edge:1});
+    }
+    faces.push({vertices:front,tone,edge:0});
+  }
+  function panel(x:number,y:number,w:number,h:number,z:number,d:number,t:number,r=min(w,h)*.15){
+    const l=x-w/2,b=y+h/2,a=y-h/2,q=x+w/2;
+    solid([[l+r,a],[q-r,a],[q,a+r],[q,b-r],[q-r,b],[l+r,b],[l,b-r],[l,a+r]],z,d,t);
+  }
+  function code(s:number,y:number,z:number){
+    for(const sign of [-1,1]){
+      const chevron:XY[]=[[.37,-.48],[.59,-.48],[1,0],[.59,.48],[.37,.48],[.75,0]];
+      solid(chevron.map(([a,b])=>[sign*a*s,y+b*s]),z,.19*s,sign===1?1:0);
+    }
+    solid([[.09*s,y-.7*s],[.31*s,y-.7*s],[-.09*s,y+.7*s],[-.31*s,y+.7*s]],z+.04,.21*s,2);
+  }
+  begin();code(.94,0,.1);
+  // About — a miniature terminal with a raised keyboard.
+  begin();
+  panel(0,-.14,1.68,1.13,0,.16,1,.1);
+  panel(0,-.14,1.54,.99,.045,.04,3,.065);
+  for(let i=0;i<3;i++)panel(-.62+i*.105,-.51,.065,.065,.07,.024,[4,1,0][i]);
+  solid([[-.59,-.31],[-.34,-.14],[-.59,.03],[-.59,-.06],[-.46,-.14],[-.59,-.22]],.09,.04,0);
+  panel(-.16,0,.27,.055,.09,.04,2);
+  panel(.23,-.24,.65,.055,.09,.04,1);
+  panel(.12,-.11,.43,.045,.09,.04,0);
+  panel(0,.49,1.77,.115,.87,.96,2,.04);
+  for(let j=0;j<3;j++)for(let i=-4;i<=4;i++)panel(i*.16,.42,.13,.035,.18+j*.16,.12,3,.008);
+  panel(0,.42,.5,.03,.8,.18,1);
+  // Projects — exploded stack of modules.
+  begin();
+  for(let i=0;i<3;i++){
+    const y=.58-i*.57;
+    panel(0,y,1.36,.21,.68,1.36,[1,0,3][i],.055);
+    for(let j=0;j<4;j++)panel(-.51+j*.14,y,.085,.053,.696,.014,j===i?4:2);
+  }
+  for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)
+    panel(i*.39,-.76,.34,.16,.17+j*.39,.34,i===0&&j===0?0:1,.025);
+  // Experience — rising columns with a bright, folded arrow.
+  begin();
+  for(let i=0;i<4;i++){
+    const h=.32+i*.28;
+    panel(-.65+i*.43,.73-h/2,.34,h,.17,.43,[3,1,1,0][i],.04);
+  }
+  solid([[-.9,-.07],[-.38,-.54],[.02,-.38],[.45,-.76],[.26,-.8],[.77,-.97],[.66,-.43],[.56,-.62],[.06,-.18],[-.35,-.34],[-.8,.08]],.26,.14,2);
+  // Skills — processor package, contacts and inset die.
+  begin();
+  for(const s of [-1,1])for(let i=-3;i<=3;i++){
+    panel(s*.78,i*.164,.27,.074,0,.09,2);
+    panel(i*.164,s*.78,.074,.27,0,.09,2);
+  }
+  panel(0,0,1.4,1.4,.14,.29,3,.13);
+  panel(0,0,1.12,1.12,.19,.045,0,.09);
+  panel(0,0,1.03,1.03,.26,.07,1,.08);
+  panel(0,0,.88,.88,.29,.03,3,.06);
+  code(.34,0,.37);
+  // Patent — wraparound headset with a split cyan visor.
+  begin();
+  panel(0,-.16,1.48,.61,-.48,.25,1);
+  for(const s of [-1,1])panel(s*.84,-.05,.24,.42,.18,.79,3);
+  const visor:XY[]=[[-.99,-.23],[-.81,-.44],[.81,-.44],[.99,-.23],[.91,.32],[.72,.47],[.29,.47],[.1,.25],[-.1,.25],[-.29,.47],[-.72,.47],[-.91,.32]];
+  solid(visor,.22,.45,2);
+  solid(visor.map(([x,y])=>[x*.94,y*.88]),.31,.085,3);
+  for(const s of [-1,1]){
+    solid([[s*.14,-.23],[s*.68,-.23],[s*.78,-.11],[s*.71,.19],[s*.36,.19],[s*.15,.04]],.36,.05,1);
+    panel(s*.45,-.04,.39,.048,.38,.02,0);
+  }
+  panel(0,-.317,.17,.04,.335,.02,0);
+  // Certifications — enamel shield with an inlaid check.
+  begin();
+  const shield:XY[]=[[0,-.94],[.78,-.64],[.69,.22],[.48,.58],[0,.94],[-.48,.58],[-.69,.22],[-.78,-.64]];
+  for(let i=0;i<3;i++)solid(shield.map(([x,y])=>[x*(1-.13*i),y*(1-.13*i)]),i*.075,i?.07:.26,[2,1,3][i]);
+  solid([[-.43,-.03],[-.3,-.17],[-.098,.02],[.295,-.39],[.43,-.25],[-.098,.31]],.29,.13,0);
+  // Leadership — cut crystal peaks and summit pennant.
+  begin();
+  for(const s of [-1,1]){
+    solid([[s*1,.57],[s*.62,-.21],[s*.18,.57]],-.22,.16,1);
+  }
+  panel(.06,-.66,.042,.68,0,.066,2);
+  solid([[.08,-1],[.6,-.84],[.08,-.67]],.025,.05,0);
+  solid([[-.77,.67],[.06,-.51],[.84,.67]],.16,.33,1);
+  solid([[.06,-.51],[.84,.67],[.19,.67]],.18,.015,3,0);
+  solid([[-.23,-.1],[.06,-.51],[.34,-.1],[.1,-.19],[-.05,-.06],[-.105,-.17]],.2,.02,2,0);
+  // Contact — folded paper jet.
+  begin();
+  solid([[-.47,.14],[.82,-.76],[-.27,.78]],-.1,.11,3);
+  solid([[-.27,.78],[.82,-.76],[.09,.39]],.01,.08,1);
+  solid([[-1,-.11],[.82,-.76],[-.47,.14]],.09,.08,0);
+  solid([[-.26,.25],[.82,-.76],[.47,.8]],.16,.14,2);
+  return models;
 }
 const chapters=['hero','about','projects','experience','skills','patent','certifications','leadership','contact'];
 const names=['Developer','About','Projects','Experience','Skills','Patents','Certifications','Leadership','Contact'];
-const tilts=[-.1,.43,-.45,-.12,.06,-.08,.1,-.08,.16];
-const turns=[-.19,-.18,.67,-.3,.04,.24,-.2,.04,-.21];
+const tilts=[-.12,-.39,-.46,-.19,-.31,-.25,-.12,-.09,.14];
+const turns=[-.19,-.37,.68,.34,-.41,.38,-.32,.28,-.32];
 const clamp=(n:number)=>min(1,max(0,n));
 const ease=(n:number)=>n*n*n*(n*(n*6-15)+10);
 const mix=(a:number,b:number,p:number)=>a+(b-a)*p;
@@ -104,7 +156,7 @@ export default function Space() {
     const stage=canvas.parentElement!;
     const caption=label.current!;
     const sections=chapters.map(id=>document.getElementById(id)!);
-    const count=960, models=shapes().map(shape=>sample(shape,count));
+    const count=960, models=sculptures();
     const overlay=launch.current!;
     const transfer=overlay.getContext('2d')!;
     const word=document.querySelector<SVGSVGElement>('.nameplate svg')!;
@@ -116,9 +168,7 @@ export default function Space() {
       const j=floor(at);
       return glyphs[j].getPointAtLength(lengths[j]*(at-j));
     });
-    const cloud=Array.from({length:count},(_,i)=>({x:0,y:0,z:0,r:0,color:0,i}));
-    // Keep all strands in a stable order. Only the painter's list gets depth sorted.
-    const ordered=cloud.slice();
+    const marks=models[0].filter(f=>!f.edge).map(f=>f.vertices);
     const dust=Array.from({length:230},(_,i)=>[tau*i*.618034,.58+((i*.359)%1)*.64,((i*.841)%1)]);
     const reduce=matchMedia('(prefers-reduced-motion: reduce)');
     let width=0,height=0,frame=0,last=0,time=0,current=-1;
@@ -185,8 +235,8 @@ export default function Space() {
       target.style.transform='translate3d('+xOffset.toFixed(2)+'px,'+yOffset.toFixed(2)+'px,0)';
       caption.style.opacity=String(index===0 && p<.5 ? 0 : 1-ease(clamp(surge*1.6)));
       const a=models[index], b=models[index+1];
-      const bridge=ease(clamp(surge*1.08));
-      const radius=min(width,height)*(mobile ? .365 : .34)*(1-.22*bridge+.048*sin(tau*p));
+      const bridge=quiet ? 0 : ease(clamp((surge-.16)/.84));
+      const radius=min(width,height)*(mobile ? .365 : .34)*(1-.09*bridge+.048*sin(tau*p));
       const yaw=mix(turns[index],turns[index+1],p)*(1-bridge)+.33*sin(tau*p)*direction+.16*sin(time*.68)+px*.2;
       const tilt=mix(tilts[index],tilts[index+1],p)*(1-bridge)+.08*sin(time*.89)+py*.13;
       const roll=.045*sin(time*.65)+direction*.24*sin(tau*p);
@@ -208,62 +258,100 @@ export default function Space() {
         c.fillRect(sx,sy,size*(1+surge*3*seed),size);
       }
       c.globalAlpha=1;
-      for(const bead of cloud) {
-        const i=bead.i, u=i/count;
-        // Traveling fronts fold the original outline into a continuous, twisting figure eight.
-        const phase=tau*u;
-        const lag=.095*surge*sin(phase+index);
-        const blend=ease(clamp(p+lag));
-        const fold=ease(clamp(1.12*sin(PI*(p+lag))));
-        const theta=phase+direction*(p-.5)*3.8+time*.25;
-        const twist=theta*2+direction*p*tau;
-        const ribbonX=1.04*sin(theta)+.065*cos(twist*3);
-        const ribbonY=.34*sin(theta*2)+.075*sin(twist*3);
-        const ribbonZ=.53*cos(theta)+.07*cos(twist*3);
-        const x=mix(mix(a[i][0],b[i][0],blend),ribbonX,fold);
-        const y=mix(mix(a[i][1],b[i][1],blend),ribbonY,fold);
-        const z=mix(mix(a[i][2],b[i][2],blend),ribbonZ,fold);
-        const h=x*cy-z*sy, v=x*sy+z*cy;
-        const k=y*ct-v*st;
-        bead.z=y*st+v*ct;
-        const scale=radius*4/(4-bead.z);
-        bead.x=cx+(h*cr-k*sr)*scale;
-        bead.y=center+(k*cr+h*sr)*scale;
-        bead.r=max(.95,scale*(.055-.023*bridge)*(.92+.12*cos(4*tau*u+time*2)));
-        bead.color=floor((u+.05*time+.16*step)*48)%48;
+      // Project in perspective and paint back to front. Each face leaves its own
+      // solid on an arc, turning edge-on as the next sculpture takes its place.
+      function project(x:number,y:number,z:number):P{
+        const h=x*cy-z*sy, v=x*sy+z*cy, k=y*ct-v*st, depth=y*st+v*ct;
+        const scale=radius*4.8/(4.8-depth);
+        return point(cx+(h*cr-k*sr)*scale,center+(k*cr+h*sr)*scale,depth);
       }
-      // Interpolate in screen space, then hand the same points to the 3D stage.
       if(flying){
         const box=word.getBoundingClientRect(), dest=canvas.getBoundingClientRect();
         transfer.clearRect(0,0,innerWidth,innerHeight);
         transfer.globalAlpha=ease(clamp(progress*5))*(1-show);
         const unit=box.width/852;
-        for(const dot of cloud){
-          const seed=seeds[dot.i];
+        seeds.forEach((seed,i)=>{
+          const path=marks[i%3], at=i/count*path.length, j=floor(at);
+          const v=path[j], w=path[(j+1)%path.length];
+          const dot=project(mix(v[0],w[0],at-j),mix(v[1],w[1],at-j),v[2]);
           const t=ease(clamp(progress+.11*sin(PI*progress)*(1-seed.x/426)));
-          const lift=sin(PI*t);
-          const angle=dot.i/count*tau*3+progress*3;
-          const x=mix(box.left+seed.x*unit,dest.left+dot.x,t)+lift*min(60,innerWidth*.08)*cos(angle);
-          const y=mix(box.top+seed.y*unit,dest.top+dot.y,t)+lift*min(78,innerHeight*.1)*sin(angle);
-          const size=max(1,mix(5*unit,dot.r,t)*(1-.73*lift));
-          transfer.drawImage(ink[dot.color],x-size,y-size,size*2,size*2);
-        }
+          const lift=sin(PI*t), angle=i/count*tau*3+progress*3;
+          const x=mix(box.left+seed.x*unit,dest.left+dot[0],t)+lift*min(60,innerWidth*.08)*cos(angle);
+          const y=mix(box.top+seed.y*unit,dest.top+dot[1],t)+lift*min(78,innerHeight*.1)*sin(angle);
+          const size=max(1,mix(5*unit,radius*.021,t)*(1-.73*lift));
+          transfer.drawImage(ink[floor((i/count+.05*time)*48)%48],x-size,y-size,size*2,size*2);
+        });
       }
-      ordered.sort((a,b)=>a.z-b.z);
-      for(const {x,y,r,color,z} of ordered){
-        c.globalAlpha=clamp(.89+.28*z);
-        c.drawImage(ink[color],x-r,y-r,2*r,2*r);
+      if(!show)return;
+      const paletteStops=[
+        ['#e3ffff','#45f9ef','#118adb','#1251bc'],
+        ['#efeaff','#a995ff','#6347ee','#302081'],
+        ['#ffffff','#c9efff','#849cf6','#51469d'],
+        ['#6476bc','#26336c','#101839','#090e27'],
+        ['#fffdd4','#ffda91','#fb8477','#bb3877']
+      ];
+      const painted:{points:P[],depth:number,tone:number,edge:number,alpha:number}[]=[];
+      function assemble(model:Face[],amount:number,sign:number){
+        if(amount>=1)return;
+        model.forEach(({vertices,tone,edge},i)=>{
+          const seed=(i*.618034+tone*.17)%1;
+          const phase=seed*tau+index*1.7;
+          const open=ease(clamp((amount-seed*.22)/.78));
+          if(open>=1 || (edge!==0 && open>.53))return;
+          let x=0,y=0,z=0;
+          for(const v of vertices){x+=v[0];y+=v[1];z+=v[2];}
+          x/=vertices.length;y/=vertices.length;z/=vertices.length;
+          const spin=sign*direction*open*(2.6+seed*2);
+          const angle=phase+spin+time*.32;
+          const spread=(.45+((i*.413)%1)*.75)*sin(open*PI*.79);
+          const dx=x*(1-open)+spread*cos(angle);
+          const dy=y*(1-open)+spread*sin(angle)*(.84+.14*cos(index));
+          const dz=z*(1-open)+spread*sin(phase*4+spin);
+          const size=1-.75*open;
+          const points=vertices.map(([u,v,w])=>{
+            const a=(u-x)*size,b=(v-y)*size,d=(w-z)*size;
+            return project(dx+a*cos(spin)-b*sin(spin),dy+(a*sin(spin)+b*cos(spin))*cos(spin*.65)-d*sin(spin*.65),
+              dz+d*cos(spin*.65)+(a*sin(spin)+b*cos(spin))*sin(spin*.65));
+          });
+          let area=0,depth=0;
+          points.forEach(([a,b,d],j)=>{
+            const next=points[(j+1)%points.length];
+            area+=a*next[1]-b*next[0];depth+=d;
+          });
+          if(area<.12 && (open<.04||Math.abs(area)<.12))return;
+          painted.push({points,tone,edge,depth:depth/points.length,alpha:edge===0 ? 1-ease(clamp((open-.65)/.35)) : 1-ease(clamp((open-.16)/.37))});
+        });
+      }
+      assemble(a,clamp((p-.08)/.72),1);
+      assemble(b,clamp((.92-p)/.72),-1);
+      painted.sort((a,b)=>a.depth-b.depth);
+      c.lineJoin='round';
+      for(const {points,tone,edge,alpha} of painted){
+        c.globalAlpha=alpha;
+        c.beginPath();
+        let l=width,r=0,t=height,bottom=0;
+        for(const [x,y] of points){
+          c.lineTo(x,y);l=min(l,x);r=max(r,x);t=min(t,y);bottom=max(bottom,y);
+        }
+        c.closePath();
+        const colors=paletteStops[tone];
+        if(edge){
+          const dx=points[1][0]-points[0][0],dy=points[1][1]-points[0][1];
+          const light=(dx-dy)/(hypot(dx,dy)||1);
+          c.fillStyle=colors[edge>0 ? light>.4?0:light>-.6?1:2 : light>0?2:3];
+        }else{
+          const sheen=.34+.17*sin(time*.86+yaw*4+t*.014);
+          const g=c.createLinearGradient(l,t,r,bottom);
+          g.addColorStop(0,colors[0]);g.addColorStop(sheen,colors[1]);
+          g.addColorStop(sheen+.08,colors[1]);g.addColorStop(.85,colors[2]);g.addColorStop(1,colors[3]);
+          c.fillStyle=g;
+        }
+        c.fill();
+        c.lineWidth=mobile ? .48 : .78;
+        c.strokeStyle=edge<0?'#726df059':'#d0faff88';
+        c.stroke();
       }
       c.globalAlpha=1;
-      c.globalCompositeOperation='lighter';
-      for(let n=0;n<4;n++){
-        const bead=cloud[floor(count*((n*.25+time*.085+step*.31)%1))];
-        const r=bead.r*2.6;
-        const g=c.createRadialGradient(bead.x,bead.y,0,bead.x,bead.y,r);
-        g.addColorStop(0,'#dffaff');g.addColorStop(.26,'#79ccff77');g.addColorStop(1,'#477bff00');
-        c.fillStyle=g;c.fillRect(bead.x-r,bead.y-r,2*r,2*r);
-      }
-      c.globalCompositeOperation='source-over';
     }
     function tick(now:number){
       const moving=Math.abs(scrollY-position)>.2;
