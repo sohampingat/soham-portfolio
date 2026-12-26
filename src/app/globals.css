@@ -273,3 +273,68 @@ body {
   .motion-switch, body::before {display:none}
 }
 #projects .group:not(.art-visible) .diagram * { animation-play-state:paused; }
+
+/* Scroll-linked scenes. Keep the document in normal flow for keyboard and touch navigation. */
+.work-sculpture,.tech-sphere {
+  position:relative;
+  width:100%;
+  height:clamp(280px,48svh,530px);
+  max-width:1100px;
+  margin-inline:auto;
+  overflow:hidden;
+  mask-image:linear-gradient(transparent,#000 10% 90%,transparent);
+}
+.tech-sphere {height:clamp(300px,44svh,450px);margin-block:-1.25rem 2rem}
+.work-sculpture::after,.tech-sphere::after {
+  content:"";
+  position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(90deg,#09090b,transparent 14% 86%,#09090b);
+}
+.work-sculpture::before {
+  content:"";position:absolute;left:8%;right:8%;top:50%;height:1px;
+  background:linear-gradient(90deg,#92caff,transparent 22% 78%,#b09aff);
+  opacity:.5;pointer-events:none;
+}
+#projects {padding-top:3rem}
+#projects .group {perspective:900px}
+#projects .project-art {transform-style:preserve-3d}
+#projects .project-symbol {filter:drop-shadow(0 10px 14px #0008)}
+#experience .w-px {background:linear-gradient(#9ee9ff,#7767ff 55%,#867fff22);transform-origin:top}
+#patent article {position:relative;overflow:hidden}
+#patent article::before {
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(115deg,transparent 32%,#a8dfff1c 46%,transparent 56%);
+  transform:translateX(-100%);
+}
+@media (max-width:640px) {
+  .work-sculpture,.tech-sphere {height: min(94vw,365px)}
+  .work-sculpture::after,.tech-sphere::after {background:none}
+  #projects .project-art {height:10rem}
+}
+@supports (animation-timeline:view()) {
+  @media (prefers-reduced-motion:no-preference) {
+    #hero .portrait {animation:lift-portrait linear both;animation-timeline:view();animation-range:exit 0% exit 100%}
+    #hero .intro-name {animation:tilt-title linear both;animation-timeline:view();animation-range:exit 0% exit 100%}
+    #projects .group {animation:card-depth linear both;animation-timeline:view();animation-range:entry 0% entry 70%}
+    #projects .group:nth-child(odd) {--entry-turn:11deg}
+    #projects .group:nth-child(even) {--entry-turn:-11deg}
+    #projects .project-symbol {animation:float-icon linear both;animation-timeline:view();animation-range:cover}
+    #experience .w-px {animation:trace-line linear both;animation-timeline:view();animation-range:entry 0% cover 55%}
+    #patent article::before {animation:shine-sheet linear both;animation-timeline:view();animation-range:entry 0% cover 68%}
+    #contact .font-mono.space-y-1\.5 {animation:terminal-in linear both;animation-timeline:view();animation-range:entry 0% entry 90%}
+  }
+}
+@keyframes lift-portrait {to {scale:.72;rotate: -12deg}}
+@keyframes tilt-title {to {rotate:x 60deg;scale:.68;opacity:.2}}
+@keyframes card-depth {
+  from {transform:perspective(1150px) rotateX(17deg) rotateY(var(--entry-turn)) translateZ(-145px)}
+  to {transform:perspective(1150px) rotateX(0) rotateY(0) translateZ(0)}
+}
+@keyframes float-icon {
+  0% {translate:0 13px 0;rotate:y -50deg}
+  50% {translate:0 0 80px;rotate:y 0deg}
+  100% {translate:0 -13px 0;rotate:y 50deg}
+}
+@keyframes trace-line {from {scale:1 0} to {scale:1 1}}
+@keyframes shine-sheet {to {transform:translateX(100%)}}
+@keyframes terminal-in {from {transform:perspective(700px) rotateX(40deg) translateZ(-70px)}}

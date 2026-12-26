@@ -1,5 +1,6 @@
 'use client';
 
+import Space from './space';
 import { motion } from 'framer-motion';
 import { Users, Lock, Wallet, Server, ExternalLink } from 'lucide-react';
 import { type LucideIcon } from 'lucide-react';
@@ -98,13 +99,14 @@ export default function Projects() {
   return (
     <section id="projects" className="py-24 md:py-32 px-6">
       <div className="max-w-6xl mx-auto">
+        <Space />
         {/* Section Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-100px' }}
           transition={{ duration: 0.6 }}
-          className="text-center mb-16"
+          className="text-center mt-3 mb-12"
         >
           <span className="text-indigo-400 uppercase tracking-[0.2em] text-sm font-medium">
             Projects
