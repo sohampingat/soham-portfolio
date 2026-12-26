@@ -61,7 +61,7 @@ export default function Contact() {
             LinkedIn
           </a>
           <a
-            href="/Soham_Pingat_QA_Automation_Engineer.docx"
+            href={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/Soham_Pingat_QA_Automation_Engineer.docx`}
             download
             className="inline-flex items-center gap-2 px-5 py-2.5 bg-indigo-600 border border-indigo-500
                        text-white rounded-xl text-sm font-medium
