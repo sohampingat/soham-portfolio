@@ -16,9 +16,7 @@ export default function Footer() {
           <p className="text-sm text-zinc-500">
             &copy; {new Date().getFullYear()} Soham Pingat. Crafted with precision.
           </p>
-          <p className="text-xs italic text-zinc-600">
-            &ldquo;Quality is not an act, it is a habit.&rdquo;
-          </p>
+
         </div>
       </div>
     </motion.footer>

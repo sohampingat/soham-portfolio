@@ -15,36 +15,16 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Soham Pingat | Software Test Engineer & QA Automation',
+  title: 'Soham Pingat | Software Developer',
   description:
-    'Detail-oriented Software Test Engineer with enterprise experience in API testing, backend validation, and test automation. Specializing in Java, Selenium, Rest Assured, and Cucumber.',
-  keywords: [
-    'Software Test Engineer',
-    'QA Automation',
-    'Test Automation',
-    'API Testing',
-    'Selenium',
-    'Java',
-    'Rest Assured',
-    'Cucumber',
-    'BDD',
-    'Backend Validation',
-    'Quality Assurance',
-    'SDET',
-    'CI/CD',
-    'Jenkins',
-    'Postman',
-    'JUnit',
-    'TestNG',
-    'Agile Testing',
-    'Soham Pingat',
-  ],
+    'Software developer based in Pune. Explore my backend APIs, Java projects and research on emotion-adaptive interviews in virtual reality.',
+  keywords: ['Soham Pingat', 'Software Developer', 'Java', 'Python', 'Node.js', 'REST APIs', 'Pune'],
   authors: [{ name: 'Soham Pingat' }],
   creator: 'Soham Pingat',
   openGraph: {
-    title: 'Soham Pingat | Software Test Engineer & QA Automation',
+    title: 'Soham Pingat | Software Developer',
     description:
-      'Detail-oriented Software Test Engineer with enterprise experience in API testing, backend validation, and test automation. Specializing in Java, Selenium, Rest Assured, and Cucumber.',
+      'Software developer based in Pune. Explore my backend APIs, Java projects and research on emotion-adaptive interviews in virtual reality.',
     type: 'website',
     locale: 'en_US',
     siteName: 'Soham Pingat Portfolio',

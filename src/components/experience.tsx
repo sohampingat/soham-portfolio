@@ -11,7 +11,7 @@ import { MapPin, Calendar, Briefcase } from 'lucide-react';
 const companyInfo = {
   name: 'IDeaS (A SAS Company)',
   role: 'Associate Testing Engineer Intern',
-  duration: 'January 2026 — May 2026',
+  duration: 'January 2026 — June 2026',
   location: 'Pune, Maharashtra',
   techStack: ['Java', 'Selenium', 'Rest Assured', 'TestNG', 'Cucumber'],
 };
@@ -23,48 +23,10 @@ interface Achievement {
 }
 
 const achievements: Achievement[] = [
-  {
-    title: 'Test Automation Framework Development',
-    description:
-      'Engineered an end-to-end automation suite using Java, Selenium WebDriver, Rest Assured, TestNG, and Cucumber, streamlining repetitive manual test cycles and improving regression testing reliability.',
-    tags: ['Java', 'Selenium', 'Rest Assured', 'TestNG', 'Cucumber'],
-  },
-  {
-    title: 'API Validation & Contract Governance',
-    description:
-      'Executed comprehensive API and backend testing for enterprise integration systems. Harmonized OpenAPI/Swagger specifications to validate schemas and ensure backward compatibility.',
-    tags: ['REST API', 'OpenAPI', 'Swagger', 'Postman'],
-  },
-  {
-    title: 'Database Quality Assurance',
-    description:
-      'Conducted rigorous integration testing on MongoDB databases. Verified document fields, compound unique index enforcement, conflict handling, and TTL lifecycle management.',
-    tags: ['MongoDB', 'Integration Testing'],
-  },
-  {
-    title: 'Cloud Payload Persistence Verification',
-    description:
-      'Validated inbound and outbound REST API payload persistence in AWS S3 utilizing correlation IDs to ensure precise data storage, auditability, and idempotency.',
-    tags: ['AWS S3', 'REST API', 'Backend Testing'],
-  },
-  {
-    title: 'Observability & Monitoring Validation',
-    description:
-      'Verified Datadog observability dashboards and log drill-down filters, significantly reducing manual investigation time and enhancing root cause analysis.',
-    tags: ['Datadog', 'Log Explorer'],
-  },
-  {
-    title: 'Agile QA Operations',
-    description:
-      'Collaborated using Git and Bitbucket for source control, test artifact management, and Agile development workflows via Jira and Confluence.',
-    tags: ['Git', 'Bitbucket', 'Jira', 'Confluence', 'Agile'],
-  },
-  {
-    title: 'Data-Driven Test Execution',
-    description:
-      'Implemented scalable Excel-driven data execution to automate both API and UI workflows across datasets, maximizing overall test coverage.',
-    tags: ['Data-Driven Testing', 'Automation'],
-  },
+  { title: 'UI and API automation', description: 'I wrote data-driven Java tests for web interfaces and REST APIs using Selenium, REST Assured, TestNG and Cucumber.', tags: ['Java', 'Selenium', 'REST Assured'] },
+  { title: 'Backend integration', description: 'I checked API responses against their schemas and verified the records stored in MongoDB.', tags: ['MongoDB', 'OpenAPI', 'Postman'] },
+  { title: 'Storage and monitoring', description: 'I verified that API payloads reached Amazon S3 and used Datadog to monitor application behavior.', tags: ['AWS S3', 'Datadog'] },
+  { title: 'Team workflow', description: 'I worked with the team in Agile sprints, tracked issues in Jira and documented test results in Confluence.', tags: ['Git', 'Bitbucket', 'Jira', 'Confluence'] },
 ];
 
 /* ------------------------------------------------------------------ */
@@ -199,7 +161,7 @@ export default function Experience() {
             Experience
           </span>
           <h2 className="text-3xl md:text-4xl font-bold text-white mt-3">
-            Enterprise Quality Engineering
+            Internship at IDeaS
           </h2>
         </motion.div>
 

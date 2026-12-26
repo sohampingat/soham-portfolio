@@ -35,7 +35,7 @@ const scaleInVariants = {
 const stats = [
   {
     value: '6',
-    label: 'Months Enterprise QA',
+    label: 'Months at IDeaS',
     icon: Briefcase,
   },
   {
@@ -44,13 +44,13 @@ const stats = [
     icon: GraduationCap,
   },
   {
-    value: '3',
-    label: 'IEEE Publications',
+    value: '2026',
+    label: 'B.Tech · VIT Pune',
     icon: FileText,
   },
   {
-    value: '1',
-    label: 'Patent Filed',
+    value: '2',
+    label: 'Patent applications',
     icon: Award,
   },
 ];
@@ -83,7 +83,7 @@ export default function About() {
             variants={fadeUpVariants}
             className="mt-4 text-3xl font-bold text-white md:text-4xl"
           >
-            Building quality into every layer of software
+            From expense APIs to virtual interviews
           </motion.h2>
         </motion.div>
 
@@ -100,29 +100,21 @@ export default function About() {
               variants={fadeUpVariants}
               className="leading-relaxed text-zinc-400"
             >
-              I am a detail-oriented Software Test Engineer with a deep
-              commitment to software quality. My approach combines rigorous
-              manual testing with scalable automation to ensure every feature
-              meets the highest standards of reliability and performance.
+              I graduated from Vishwakarma Institute of Technology, Pune, with a B.Tech in Information Technology (2022–2026). I build backend services with Node.js, Express and Flask.
             </motion.p>
 
             <motion.p
               variants={fadeUpVariants}
               className="leading-relaxed text-zinc-400"
             >
-              During my internship at IDeaS (A SAS Company), I gained hands-on
-              experience in enterprise-grade quality engineering — from API
-              contract validation and cloud payload persistence verification to
-              database integrity testing and observability monitoring.
+              At IDeaS, I wrote Java tests for web interfaces and APIs. I followed requests through the backend to check what landed in MongoDB and Amazon S3.
             </motion.p>
 
             <motion.p
               variants={fadeUpVariants}
               className="leading-relaxed text-zinc-400"
             >
-              I believe quality engineering is not just about finding bugs — it
-              is about building confidence in every deployment, every API
-              contract, and every user interaction.
+              At VIT, my team built a VR interview prototype that adapts its questions to a candidate’s responses. I’m a co-inventor on the South African patent application for that work.
             </motion.p>
           </motion.div>
 

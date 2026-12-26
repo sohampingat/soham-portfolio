@@ -2,7 +2,7 @@
 
 import { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
-import { Download, Mail, ArrowDown, ChevronDown } from 'lucide-react';
+import { ExternalLink, Mail, ArrowDown, ChevronDown } from 'lucide-react';
 
 const containerVariants = {
   hidden: {},
@@ -105,7 +105,7 @@ export default function Hero() {
           variants={itemVariants}
           className="mt-4 text-2xl font-light text-indigo-400 md:text-3xl"
         >
-          Software Test Engineer
+          Software Developer
         </motion.p>
 
         {/* Subtitle */}
@@ -113,7 +113,7 @@ export default function Hero() {
           variants={itemVariants}
           className="mt-4 text-sm uppercase tracking-widest text-zinc-400"
         >
-          Enterprise QA · Automation Testing · API Validation
+          Backend development · Java · Node.js · Python
         </motion.p>
 
         {/* CTA buttons */}
@@ -123,12 +123,11 @@ export default function Hero() {
         >
           {/* Filled */}
           <a
-            href={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/Soham_Pingat_QA_Automation_Engineer.docx`}
-            download
+            href="https://github.com/sohampingat"
             className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-6 py-3 text-sm font-medium text-white transition-all duration-200 hover:scale-[1.03] hover:bg-indigo-500 active:scale-[0.98]"
           >
-            <Download className="h-4 w-4" />
-            Download Resume
+            <ExternalLink className="h-4 w-4" />
+            View GitHub
           </a>
 
           {/* Outline */}
@@ -142,10 +141,10 @@ export default function Hero() {
 
           {/* Ghost */}
           <a
-            href="#experience"
+            href="#projects"
             className="inline-flex items-center gap-2 rounded-lg px-6 py-3 text-sm font-medium text-zinc-400 transition-all duration-200 hover:scale-[1.03] hover:text-white active:scale-[0.98]"
           >
-            View Experience
+            View Projects
             <ArrowDown className="h-4 w-4" />
           </a>
         </motion.div>

@@ -1,13 +1,13 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { Mail, ExternalLink, Download } from 'lucide-react';
+import { Mail, ExternalLink } from 'lucide-react';
 
 const terminalLines = [
   { text: '$ whoami', color: 'text-zinc-500', delay: 0.3 },
   { text: 'soham-pingat', color: 'text-indigo-400', delay: 0.8 },
   { text: '$ echo $STATUS', color: 'text-zinc-500', delay: 1.5 },
-  { text: 'Ready to build quality software.', color: 'text-emerald-400', delay: 2.2 },
+  { text: 'Open to software development roles.', color: 'text-emerald-400', delay: 2.2 },
 ];
 
 export default function Contact() {
@@ -25,10 +25,10 @@ export default function Contact() {
             Contact
           </span>
           <h2 className="text-3xl md:text-4xl font-bold text-white mt-4 mb-4">
-            Let&apos;s Build Quality Software Together
+            Get in Touch
           </h2>
           <p className="text-zinc-400 max-w-xl mx-auto">
-            Open to QA Engineer, SDET, and Software Test Engineer opportunities.
+            I’m looking for software development roles, especially on teams building APIs and backend services.
           </p>
         </motion.div>
 
@@ -61,14 +61,13 @@ export default function Contact() {
             LinkedIn
           </a>
           <a
-            href={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/Soham_Pingat_QA_Automation_Engineer.docx`}
-            download
+            href="https://github.com/sohampingat"
             className="inline-flex items-center gap-2 px-5 py-2.5 bg-indigo-600 border border-indigo-500
                        text-white rounded-xl text-sm font-medium
                        hover:bg-indigo-500 transition-colors duration-200"
           >
-            <Download size={16} />
-            Resume
+            <ExternalLink size={16} />
+            GitHub
           </a>
         </motion.div>
 

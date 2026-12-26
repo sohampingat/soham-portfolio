@@ -1,11 +1,12 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { Users, Lock, Wind, Smile, ExternalLink } from 'lucide-react';
+import { Users, Lock, Wallet, Server, ExternalLink } from 'lucide-react';
 import { type LucideIcon } from 'lucide-react';
 
 interface Project {
   title: string;
+  link?: string;
   description: string;
   tech: string[];
   icon: LucideIcon;
@@ -15,40 +16,31 @@ interface Project {
 
 const projects: Project[] = [
   {
+    title: 'Split App Backend',
+    description: 'I built a REST API that tracks shared expenses, calculates balances and suggests who should pay whom. A Postman collection walks through the endpoints.',
+    tech: ['Node.js', 'Express', 'MongoDB', 'Postman'],
+    icon: Wallet, gradient: 'from-teal-500/20 to-emerald-500/10', iconColor: 'text-teal-400',
+    link: 'https://github.com/sohampingat/split-app-backend',
+  },
+  {
     title: 'AI-Driven HR Management System',
-    description:
-      'Intelligent HR platform integrating AI-based sentiment analysis for adaptive questioning in virtual recruitment environments.',
-    tech: ['Unity', 'C#', 'Flask', 'LLaMA', 'VR'],
-    icon: Users,
-    gradient: 'from-indigo-500/20 to-purple-500/20',
-    iconColor: 'text-indigo-400',
+    description: 'Our team connected a Unity interview simulation to a Flask service. The prototype uses sentiment analysis to adapt follow-up questions in virtual reality.',
+    tech: ['Unity', 'C#', 'Python', 'Flask'],
+    icon: Users, gradient: 'from-indigo-500/20 to-purple-500/20', iconColor: 'text-indigo-400',
+    link: '#patent',
   },
   {
-    title: 'AES Encryption Password Manager',
-    description:
-      'Secure password manager featuring AES encryption, automated password generation, and robust OTP-based authentication workflows.',
-    tech: ['Python', 'AES', 'OTP'],
-    icon: Lock,
-    gradient: 'from-emerald-500/20 to-teal-500/20',
-    iconColor: 'text-emerald-400',
+    title: 'AES Password Manager',
+    description: 'I built a Java app that encrypts stored credentials with AES-256 and checks a one-time password before granting access.',
+    tech: ['Java', 'AES-256', 'OTP'],
+    icon: Lock, gradient: 'from-amber-500/20 to-orange-500/20', iconColor: 'text-amber-400',
   },
   {
-    title: 'Wind Turbine Fault Detection',
-    description:
-      'Predictive maintenance ML model utilizing Random Forest and SVM on IoT sensor vibration data for early fault detection.',
-    tech: ['Python', 'Random Forest', 'SVM', 'NodeMCU'],
-    icon: Wind,
-    gradient: 'from-amber-500/20 to-orange-500/20',
-    iconColor: 'text-amber-400',
-  },
-  {
-    title: 'Emotion-Aware Avatar System',
-    description:
-      'Real-time multimodal avatar expression system in AR/VR utilizing MFCC, OpenCV, Dlib, and Reinforcement Learning.',
-    tech: ['OpenCV', 'Dlib', 'MFCC', 'RL', 'AR/VR'],
-    icon: Smile,
-    gradient: 'from-rose-500/20 to-pink-500/20',
-    iconColor: 'text-rose-400',
+    title: 'Expense Manager',
+    description: 'A TypeScript backend for managing expenses. The API uses Fastify for routing, Prisma for database access and Zod for input validation.',
+    tech: ['TypeScript', 'Fastify', 'Prisma', 'Zod'],
+    icon: Server, gradient: 'from-sky-500/20 to-blue-500/10', iconColor: 'text-sky-400',
+    link: 'https://github.com/sohampingat/expense-manager',
   },
 ];
 
@@ -143,23 +135,12 @@ export default function Projects() {
                     ))}
                   </div>
 
-                  {/* Links */}
-                  <div className="flex gap-4">
-                    <a
-                      href="#"
-                      className="inline-flex items-center gap-1.5 text-sm text-zinc-400 hover:text-indigo-400 transition-colors duration-200"
-                    >
-                      GitHub
+                  {project.link && (
+                    <a href={project.link} className="inline-flex items-center gap-2 text-sm text-indigo-300 hover:underline">
+                      {project.link === '#patent' ? 'View patent application' : 'View source on GitHub'}
                       <ExternalLink size={14} />
                     </a>
-                    <a
-                      href="#"
-                      className="inline-flex items-center gap-1.5 text-sm text-zinc-400 hover:text-indigo-400 transition-colors duration-200"
-                    >
-                      Live Demo
-                      <ExternalLink size={14} />
-                    </a>
-                  </div>
+                  )}
                 </div>
               </motion.div>
             );
