@@ -114,17 +114,7 @@ export default function Contact() {
                 transition={{ delay: 2.8 }}
                 className="inline-block"
               >
-                <motion.span
-                  animate={{ opacity: [1, 0, 1] }}
-                  transition={{
-                    duration: 1,
-                    repeat: Infinity,
-                    ease: 'steps(2)' as any,
-                  }}
-                  className="text-indigo-400"
-                >
-                  █
-                </motion.span>
+                <span className="text-indigo-400 animate-pulse">█</span>
               </motion.span>
             </div>
           </div>

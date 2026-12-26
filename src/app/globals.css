@@ -199,3 +199,77 @@ body {
 .border-gradient {
   border-image: linear-gradient(135deg, #6366f1, #3f3f46) 1;
 }
+
+/* Motion artwork */
+.intro-name { font-size: clamp(1.8rem, 10vw, 5.6rem); line-height: 1.1; white-space: nowrap; }
+.intro-name [aria-hidden] > span {
+  display:inline-block;
+  animation: rise-letter .68s cubic-bezier(.18,.8,.24,1) backwards;
+}
+.intro-name [aria-hidden] > span:nth-child(n+7) {
+  background: linear-gradient(160deg,#fff 10%,#c8caff 48%,#9288ff);
+  color:transparent;
+  background-clip:text;
+}
+@keyframes rise-letter {
+  from { opacity:0; transform:translateY(.65em) rotate(7deg); filter:blur(7px); }
+}
+.portrait::before,.portrait::after {
+  content:""; position:absolute; inset:-9px; border-radius:50%; pointer-events:none;
+  background:conic-gradient(transparent 8%,#65daff 24%,transparent 24.2% 52%,#a68aff 83%,transparent 83.2%);
+  mask:radial-gradient(closest-side,transparent calc(100% - 2px),#000 calc(100% - 1px));
+  animation: revolve 9s linear infinite;
+}
+.portrait::after {
+  inset:-16px; background:repeating-conic-gradient(#9ca4ff88 0deg 1deg,transparent 1deg 9deg);
+  animation: revolve 32s linear infinite reverse;
+  mask:radial-gradient(closest-side,transparent calc(100% - 4px),black calc(100% - 3px));
+}
+@keyframes revolve { to { transform:rotate(360deg) } }
+.diagram { opacity:.74; transition:opacity .4s,scale .6s; }
+.dial { transform-origin:240px 96px; animation:revolve 18s linear infinite; }
+.dial:nth-child(2) { animation-direction:reverse; animation-duration:35s; }
+.dial:nth-child(3) { animation-duration:12s; }
+.packet { stroke-dasharray:12 200; animation:transmit 2.6s linear infinite; }
+@keyframes transmit { from {stroke-dashoffset:12} to {stroke-dashoffset:-200} }
+.signal { transform-box:fill-box; animation:equalize 1.6s ease-in-out alternate infinite; }
+@keyframes equalize { 0% { transform:scaleY(.22) } 62% {transform:scaleY(.88)} 100% {transform:scaleY(.48)} }
+.project-symbol { transition:transform .5s,filter .5s; }
+#projects .group:is(:hover,:focus-within) .diagram { opacity:1; scale:1.06; }
+#projects .group:is(:hover,:focus-within) .project-symbol { transform:scale(1.12); filter:drop-shadow(0 0 12px currentColor); }
+#hero a, main article { transition:translate .25s, border-color .25s, background-color .25s; }
+@media (hover:hover) {
+  #hero a:hover,main article:hover { translate:0 -4px; border-color:#838bff; }
+}
+@supports (animation-timeline:scroll()) {
+  body::before {
+    content:""; position:fixed; inset:0 0 auto; height:3px; z-index:80;
+    background:linear-gradient(90deg,#65daff,#747aff,#c18aff);
+    transform-origin:left; animation:reading linear both; animation-timeline:scroll(root);
+  }
+  @keyframes reading { from {transform:scaleX(0)} to {transform:scaleX(1)} }
+  #skills article, #patent article {
+    animation: arrive linear both; animation-timeline:view(); animation-range:entry 0% entry 75%;
+  }
+  @keyframes arrive { from {opacity:.25;transform:translateY(30px)} to {opacity:1;transform:none} }
+}
+.out-of-frame *, .out-of-frame *::after, .out-of-frame *::before { animation-play-state:paused; }
+.motion-off main *, .motion-off main *::before, .motion-off main *::after, .motion-off body::before {
+  animation:none!important; transition:none!important;
+}
+.motion-off main [style*="opacity"]:not(.signal) { opacity:1!important; transform:none!important; }
+.motion-off main article, .motion-off #hero a { translate:none!important; }
+.motion-off, html:has(.motion-off) {scroll-behavior:auto}
+.motion-off body::before {display:none}
+@media (max-width:640px) {
+  #hero canvas {opacity:.58}
+  #hero .intro-name {font-size:clamp(1.45rem,10.4vw,3.6rem)}
+  .project-symbol {width:34px}
+}
+@media (prefers-reduced-motion:reduce) {
+  html { scroll-behavior:auto }
+  *, *::before, *::after {animation:none!important;transition:none!important}
+  main [style*="opacity"]:not(.signal) {opacity:1!important; transform:none!important}
+  .motion-switch, body::before {display:none}
+}
+#projects .group:not(.art-visible) .diagram * { animation-play-state:paused; }

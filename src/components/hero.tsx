@@ -1,5 +1,6 @@
 'use client';
 
+import Waves from './waves';
 import { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { Download, Mail, ArrowDown, ChevronDown } from 'lucide-react';
@@ -8,7 +9,7 @@ const containerVariants = {
   hidden: {},
   visible: {
     transition: {
-      staggerChildren: 0.15,
+      staggerChildren: 0.09,
     },
   },
 };
@@ -45,26 +46,11 @@ export default function Hero() {
       {/* ── Radial glow behind text ── */}
       <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-[600px] w-[600px] rounded-full bg-indigo-500/10 blur-[128px]" />
 
-      {/* ── Floating gradient orbs ── */}
-      <motion.div
-        className="pointer-events-none absolute -left-32 top-1/4 h-72 w-72 rounded-full bg-indigo-600/15 blur-[100px]"
-        animate={{ y: [0, -40, 0] }}
-        transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
-      />
-      <motion.div
-        className="pointer-events-none absolute right-0 top-1/3 h-56 w-56 rounded-full bg-purple-600/10 blur-[90px]"
-        animate={{ y: [0, 50, 0] }}
-        transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }}
-      />
-      <motion.div
-        className="pointer-events-none absolute bottom-24 left-1/3 h-40 w-40 rounded-full bg-indigo-500/10 blur-[80px]"
-        animate={{ y: [0, -30, 0], x: [0, 20, 0] }}
-        transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
-      />
+      <Waves />
 
       {/* ── Content ── */}
       <motion.div
-        className="relative z-10 flex flex-col items-center text-center px-6"
+        className="relative z-10 flex flex-col items-center text-center px-5 pt-24 pb-8"
         variants={containerVariants}
         initial="hidden"
         animate={isInView ? 'visible' : 'hidden'}
@@ -83,21 +69,24 @@ export default function Hero() {
         {/* Profile Photo */}
         <motion.div
           variants={itemVariants}
-          className="relative mt-8 h-28 w-28 md:h-36 md:w-36 rounded-full overflow-hidden border border-zinc-700 bg-zinc-950 shadow-[0_0_30px_rgba(99,102,241,0.2)] hover:border-indigo-500/50 transition-colors duration-300"
+          className="portrait relative mt-10 h-28 w-28 md:h-36 md:w-36 rounded-full border border-zinc-700 bg-zinc-950 shadow-[0_0_30px_rgba(99,102,241,0.2)] hover:border-indigo-500/50 transition-colors duration-300"
         >
           <img
             src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/soham_profile.png`}
             alt="Soham Pingat"
-            className="h-full w-full object-cover scale-[1.05]"
+            className="h-full w-full object-cover rounded-full"
           />
         </motion.div>
 
         {/* Main heading */}
         <motion.h1
           variants={itemVariants}
-          className="mt-6 text-5xl font-bold tracking-tight text-white md:text-7xl"
+          className="intro-name mt-10 font-bold tracking-tight text-white"
         >
-          SOHAM PINGAT
+          <span className="sr-only">Soham Pingat</span>
+          <span aria-hidden="true">{Array.from('SOHAM PINGAT', (letter, i) => (
+            <span key={i} style={{ animationDelay: (0.32 + i * 0.045) + 's' }}>{letter === ' ' ? '\u00a0' : letter}</span>
+          ))}</span>
         </motion.h1>
 
         {/* Role */}
@@ -153,7 +142,7 @@ export default function Hero() {
         {/* Scroll indicator */}
         <motion.div
           variants={itemVariants}
-          className="mt-20"
+          className="mt-10"
         >
           <motion.div
             animate={{ y: [0, 8, 0] }}

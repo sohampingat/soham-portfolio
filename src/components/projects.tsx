@@ -9,6 +9,7 @@ interface Project {
   link?: string;
   description: string;
   tech: string[];
+  graphic: 'flow' | 'voice' | 'vault' | 'bars';
   icon: LucideIcon;
   gradient: string;
   iconColor: string;
@@ -19,30 +20,61 @@ const projects: Project[] = [
     title: 'Split App Backend',
     description: 'I built a REST API that tracks shared expenses, calculates balances and suggests who should pay whom. A Postman collection walks through the endpoints.',
     tech: ['Node.js', 'Express', 'MongoDB', 'Postman'],
-    icon: Wallet, gradient: 'from-teal-500/20 to-emerald-500/10', iconColor: 'text-teal-400',
+    graphic: 'flow', icon: Wallet, gradient: 'from-teal-500/20 to-emerald-500/10', iconColor: 'text-teal-400',
     link: 'https://github.com/sohampingat/split-app-backend',
   },
   {
     title: 'AI-Driven HR Management System',
     description: 'Our team connected a Unity interview simulation to a Flask service. The prototype uses sentiment analysis to adapt follow-up questions in virtual reality.',
     tech: ['Unity', 'C#', 'Python', 'Flask'],
-    icon: Users, gradient: 'from-indigo-500/20 to-purple-500/20', iconColor: 'text-indigo-400',
+    graphic: 'voice', icon: Users, gradient: 'from-indigo-500/20 to-purple-500/20', iconColor: 'text-indigo-400',
     link: '#patent',
   },
   {
     title: 'AES Password Manager',
     description: 'I built a Java app that encrypts stored credentials with AES-256 and checks a one-time password before granting access.',
     tech: ['Java', 'AES-256', 'OTP'],
-    icon: Lock, gradient: 'from-amber-500/20 to-orange-500/20', iconColor: 'text-amber-400',
+    graphic: 'vault', icon: Lock, gradient: 'from-amber-500/20 to-orange-500/20', iconColor: 'text-amber-400',
   },
   {
     title: 'Expense Manager',
     description: 'A TypeScript backend for managing expenses. The API uses Fastify for routing, Prisma for database access and Zod for input validation.',
     tech: ['TypeScript', 'Fastify', 'Prisma', 'Zod'],
-    icon: Server, gradient: 'from-sky-500/20 to-blue-500/10', iconColor: 'text-sky-400',
+    graphic: 'bars', icon: Server, gradient: 'from-sky-500/20 to-blue-500/10', iconColor: 'text-sky-400',
     link: 'https://github.com/sohampingat/expense-manager',
   },
 ];
+
+function Illustration({ kind }: { kind: Project['graphic'] }) {
+  return (
+    <svg className="diagram absolute inset-0 w-full h-full" viewBox="0 0 480 192" aria-hidden="true" fill="none" stroke="currentColor">
+      {kind === 'vault' ? (
+        <>
+          {[48, 66, 84].map((r,i) => (
+            <circle key={r} cx="240" cy="96" r={r} className="dial" strokeWidth={i === 1 ? 6 : 1.5}
+              strokeDasharray={['65 12 4 10', '2 7', '100 25 3 8'][i]} />
+          ))}
+        </>
+      ) : [false, true].map(right => (
+        <g key={String(right)} transform={right ? 'translate(480 0) scale(-1 1)' : undefined}>
+          {kind === 'flow' ? [-1, 0, 1].map(i => (
+            <g key={i}>
+              <path d={`M35 ${96 + i*54} H102 C145 ${96 + i*54} 132 96 188 96 H198`} opacity=".35" />
+              <path className="packet" style={{animationDelay: i * .7 + 's'}} d={`M35 ${96 + i*54} H102 C145 ${96 + i*54} 132 96 188 96 H198`} strokeWidth="3" strokeLinecap="round" />
+              <circle cx="30" cy={96 + i*54} r="5" />
+            </g>
+          )) : Array.from({length: 23}, (_,i) => {
+            const voice = kind === 'voice';
+            const height = 12 + (i * 37 % 91);
+            return <rect key={i} className="signal" x={20 + i*8} y={voice ? 96-height/2 : 148-height}
+              width={voice ? 3 : 6} height={height} rx="1.5" stroke="none" fill="currentColor"
+              style={{ animationDelay: -i*.17 + 's', transformOrigin: voice ? 'center' : 'bottom', opacity: .25 + i/36 }} />;
+          })}
+        </g>
+      ))}
+    </svg>
+  );
+}
 
 const containerVariants = {
   hidden: {},
@@ -94,6 +126,8 @@ export default function Projects() {
             const Icon = project.icon;
             return (
               <motion.div
+                onViewportEnter={entry => entry.target.classList.add('art-visible')}
+                onViewportLeave={entry => entry.target.classList.remove('art-visible')}
                 key={project.title}
                 variants={cardVariants}
                 whileHover={{ y: -4 }}
@@ -104,11 +138,12 @@ export default function Projects() {
               >
                 {/* Gradient Header */}
                 <div
-                  className={`relative h-48 bg-gradient-to-br ${project.gradient} flex items-center justify-center`}
+                  className={`project-art relative h-48 ${project.iconColor} bg-gradient-to-br ${project.gradient} flex items-center justify-center`}
                 >
                   <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(255,255,255,0.05),transparent_70%)]" />
+                  <Illustration kind={project.graphic} />
                   <Icon
-                    className={`${project.iconColor} relative z-10 opacity-60 group-hover:opacity-100 transition-opacity duration-300`}
+                    className={`${project.iconColor} project-symbol relative z-10 opacity-90 group-hover:opacity-100 transition-opacity duration-300`}
                     size={48}
                     strokeWidth={1.5}
                   />
